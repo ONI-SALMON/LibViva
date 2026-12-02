@@ -1,19 +1,24 @@
-# STATUS (1-dic-2026, noche)
+# STATUS (1-dic-2026, 23:10)
 
-## Hecho y verificado (18 pruebas, typecheck, lint y build pasan)
-- T0 repo Next.js 16 + TS + Tailwind + Vitest + Zod.
-- T1 docs/PEY_NOTES.md con esquemas leídos del OpenAPI oficial de Pey.
-- T2 cliente Pey (push, QR, enlace, transacción) con tope de monto en servidor.
-- T4 webhook: firma Standard Webhooks sobre cuerpo crudo, idempotencia por webhook-id, confirmación con GET /transaction, comparación de monto, conciliación atómica (RPC).
-- T5 migración SQL con RLS + función conciliar_cobro + vista de constancias.
-- T7 extractor con visión (tool forzada + Zod), probado con un cliente simulado.
+## Hecho y verificado (29 pruebas, typecheck, lint y build pasan; prueba de humo local con servidor real)
+- T0-T2, T4, T5, T7 (ver commit anterior): repo, PEY_NOTES, cliente Pey con tope, webhook firmado + idempotente + confirmado con Pey, esquema SQL con RLS, extractor con visión.
+- T6 login por enlace mágico + alta de tienda.
+- T8 captura de foto (redimensionada a 1600 px) + pantalla de revisión editable; nada se guarda sin confirmar; filas dudosas bloquean el botón.
+- T9 lista de deudores + Cobrar (push, con respaldo automático a QR si falla o no hay celular).
+- T10 estado en vivo por sondeo cada 2 s + "¡Pagado!" con sonido.
+- T11 /demo "Págale tú mismo" ($0.01 fijo, límite global, solo contra DEMO_TIENDA_ID).
+- T12 constancia pública con consentimiento.
+- Scripts: pey:smoke, webhook:test.
 
-## NO verificado todavía (necesita llaves reales)
-- Ningún cobro real contra Pey. Ninguna llamada real a Anthropic.
-- Nombres exactos de headers de firma y formato del secreto del webhook.
-- Dónde aparece `metadata` en el webhook (se asume `metadata.externalMetadata`).
-- La migración SQL no se ha aplicado a ningún proyecto de Supabase.
-- El webhook de payment link (evento distinto) no está implementado.
+## Comprobado en ejecución real del servidor (con llaves falsas)
+- Firma inválida -> 401. Firma válida -> pasa la verificación (y falla en la BD falsa con 500, sin marcar nada pagado).
+- Rutas protegidas sin sesión -> 401. /demo sin configurar -> 503. Páginas /demo, /login, manifest -> 200.
 
-## Siguiente (T3, T6, T8+)
-T3 primer cobro real (`pnpm pey:smoke`), T6 auth, T8 revisión de borrador, T9 lista y botón Cobrar, T10 tiempo real, T11 /demo, T12 constancia.
+## NO verificado (necesita llaves/servicios reales)
+- Ningún cobro real contra Pey; ninguna llamada real a Anthropic; la migración no se ha aplicado a Supabase.
+- Headers y secreto del webhook de Pey, ubicación del metadata, comportamiento ante 503.
+- La UI no se ha visto en un navegador ni en un celular (no hay navegador en este entorno): falta QA visual.
+- Exactitud del extractor con libretas reales (T7 meta >= 85 %): falta crear las libretas de prueba y medirla.
+
+## Pendiente
+T13 pulido/QA móvil, íconos PWA, T14 entregables (README final, descripción, video), T15 recordatorios (opcional), enlace de pago (opcional).

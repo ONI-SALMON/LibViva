@@ -22,7 +22,7 @@ create table clientes (
 create table libreta_fotos (
   id uuid primary key default gen_random_uuid(),
   tienda_id uuid not null references tiendas(id) on delete cascade,
-  storage_path text not null,
+  storage_path text,                -- MVP: la foto no se guarda; solo la extracción
   extraccion_json jsonb,
   confirmada boolean not null default false,
   created_at timestamptz not null default now()
