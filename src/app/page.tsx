@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getSession } from "@/server/auth";
 import { formatMXN } from "@/server/money";
+import { Landing } from "@/components/landing/Landing";
+import { Shell } from "@/components/Shell";
 import { NuevaTienda } from "@/components/NuevaTienda";
 import { CobrarButton } from "@/components/CobrarButton";
 import { ConstanciaToggle } from "@/components/ConstanciaToggle";
@@ -19,30 +21,13 @@ interface DeudaRow {
 }
 
 export default async function Home() {
+  // The public landing must render even before Supabase is configured.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return <Landing />;
   const s = await getSession();
 
-  if (!s) {
-    return (
-      <main className="space-y-6 pt-10">
-        <h1 className="text-4xl font-bold leading-tight">
-          La libreta de siempre, <span className="text-indigo-700">ahora cobra sola.</span>
-        </h1>
-        <p className="text-lg text-stone-700">
-          Toma una foto de tu libreta de fiado, y cobra cada deuda con CoDi. Sin comisión, sin cambiar cómo trabajas.
-        </p>
-        <div className="space-y-3">
-          <Link href="/login" className="block min-h-12 rounded-xl bg-indigo-700 py-3 text-center font-semibold text-white">
-            Entrar
-          </Link>
-          <Link href="/demo" className="block min-h-12 rounded-xl border-2 border-indigo-700 py-3 text-center font-semibold text-indigo-700">
-            Págale tú mismo: prueba un cobro real
-          </Link>
-        </div>
-      </main>
-    );
-  }
+  if (!s) return <Landing />;
 
-  if (!s.tiendaId) return <NuevaTienda />;
+  if (!s.tiendaId) return <Shell><NuevaTienda /></Shell>;
 
   const { data } = await s.db
     .from("deudas")
@@ -55,6 +40,7 @@ export default async function Home() {
   const total = deudas.reduce((a, d) => a + d.monto_centavos, 0);
 
   return (
+    <Shell>
     <main className="space-y-5">
       <header>
         <p className="text-sm text-stone-600">{s.tiendaNombre}</p>
@@ -101,5 +87,6 @@ export default async function Home() {
         </ul>
       )}
     </main>
+    </Shell>
   );
 }

@@ -1,24 +1,26 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource/anton/400.css";
+import "@fontsource/caveat/500.css";
+import "@fontsource/caveat/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Libreta Viva",
-  description: "La libreta de fiado de siempre, ahora cobra sola con CoDi.",
+  title: "Libreta Viva — tu libreta de fiado, cobrando con CoDi",
+  description:
+    "Foto a la libreta de fiado, un cobro CoDi por cada nombre, y la deuda se tacha sola cuando el dinero llega. Hackatón México 2026.",
   manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#3730a3",
+  themeColor: "#0b0d0c",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-MX">
-      <body className="min-h-dvh bg-[#fbf7ee] text-stone-900 antialiased">
-        <div className="mx-auto min-h-dvh w-full max-w-md px-4 pb-16 pt-6">{children}</div>
-      </body>
+      <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
 }
