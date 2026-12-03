@@ -1,42 +1,135 @@
 # Libreta Viva
 
-La libreta de fiado de siempre, ahora cobra sola con CoDi. Foto de la libreta → IA con visión extrae las deudas → el tendero revisa → cobra con CoDi (push o QR) vía la API de Pey → el webhook concilia → "¡Pagado!".
+Foto a la libreta de fiado, un cobro CoDi por cada nombre, y la deuda se tacha sola cuando el dinero llega. Hecho para el **Hackatón México 2026** (reto CoDi + API de Pey).
 
-Hackatón México 2026 (CoDi + API de Pey). Entrega: **12-dic-2026, 23:59 CDMX**. Reglas de trabajo para Claude Code en `CLAUDE.md`; plan en `docs/PLAN.md`; lo verificado de Pey en `docs/PEY_NOTES.md`; estado en `docs/STATUS.md`.
+> **Estado al 2-dic-2026:** el código completo (app, API, webhook, landing, simulador y presentación) está escrito y pasa 29 pruebas automáticas. **Ningún cobro real contra Pey ni llamada real a Claude se ha ejecutado todavía**: faltan las llaves. Todo lo que dice "implementado" abajo significa "escrito y probado con datos simulados", no "probado con dinero real". Ver [Estado](#9-estado-y-siguientes-pasos).
 
-## Mañana: puesta en marcha (≈ 1-2 h)
+Entrega: **12-dic-2026, 23:59 (CDMX)**. Retomar el trabajo: [`HANDOFF.md`](HANDOFF.md).
 
-1. **Instalar:** `pnpm install` · `cp .env.example .env.local`
-2. **Pey:** crea tu API key en https://portal.pey.mx (Developer) y pide la CLABE del evento. Pon `PEY_API_KEY` en `.env.local`.
-3. **Anthropic:** pon `ANTHROPIC_API_KEY`.
-4. **Supabase:**
-   - Crea un proyecto y copia `SUPABASE_URL`, la `service_role` key y la `anon` key (`NEXT_PUBLIC_*`).
-   - Ejecuta `supabase/migrations/0001_init.sql` (SQL Editor, o `supabase db push`).
-   - Auth → Providers: Email (magic link) activado. Auth → URL Configuration: pon tu URL de Vercel (y `http://localhost:3000`) como Site URL / Redirect URL con `/auth/callback`.
-5. **Primer cobro real de $0.01 (sin sandbox):** `pnpm pey:smoke` (QR) · `SMOKE_PHONE=55XXXXXXXX pnpm pey:smoke` (push; autoriza en tu app bancaria).
-6. **Correr los tests:** `pnpm check` (typecheck + lint + 29 tests + build). Los tests no necesitan llaves.
-7. **Desplegar en Vercel** con las mismas variables. Luego en el portal de Pey → Developer → engranaje de tu key → **Create Webhook** con `https://TU-DOMINIO/api/webhooks/pey`; copia el secreto a `PEY_WEBHOOK_SECRET` y redeploy.
-8. **Demo pública:** entra a la app, crea tu tienda, copia su `id` (tabla `tiendas` en Supabase) a `DEMO_TIENDA_ID` y redeploy. Prueba `/demo`.
+## Índice
+1. [El reto](#1-el-reto-del-hackatón)
+2. [Problema y propuesta](#2-problema-y-propuesta)
+3. [Producto: alcance del MVP](#3-producto-alcance-del-mvp)
+4. [Tecnología y arquitectura](#4-tecnología-y-arquitectura)
+5. [Integración con Pey](#5-integración-con-pey)
+6. [Inteligencia artificial](#6-inteligencia-artificial)
+7. [Seguridad y consistencia](#7-seguridad-y-consistencia)
+8. [Guion de demostración y validación](#8-guion-de-demostración-y-validación)
+9. [Estado y siguientes pasos](#9-estado-y-siguientes-pasos)
+10. [Puesta en marcha](#10-puesta-en-marcha)
+11. [Recursos](#11-recursos)
 
-## Lo PRIMERO que hay que confirmar con un pago real
-Estos puntos no están documentados por Pey y el código asume el estándar. Revisa en el portal ("Webhook Logs") y en `/api/webhooks/pey`:
-- Que los headers sean `webhook-id`, `webhook-timestamp`, `webhook-signature` y que el secreto funcione con la librería `standardwebhooks` (si el secreto no empieza con `whsec_`, ver `docs/PEY_NOTES.md`).
-- Que un QR pagado traiga `transactionId` y `codiQrId` (se concilia por cualquiera de los dos).
-- Qué responde Pey si recibe 503 (se usa para pedir reintento) y si reintenta.
+## 1. El reto del hackatón
+Construir un producto que use CoDi mediante la API de Pey. Modalidad en línea, participación individual. Las reglas oficiales y la rúbrica **no se han confirmado con los organizadores**; este proyecto asume que se valora un cobro real de punta a punta y lo busca explícitamente (sección 8).
 
-## Seguridad (resumen)
-- Una deuda solo pasa a pagada con webhook firmado **y** `GET /transaction/{id}` = `PAID` con monto exacto.
-- Tope de monto en servidor (`MAX_CHARGE_CENTS`, por defecto $1.00). Llaves solo en servidor.
-- El monto del cobro sale de la deuda guardada, nunca del cliente.
-- Ninguna deuda se guarda sin que el tendero revise y confirme el borrador de la IA.
-- La constancia pública solo existe con consentimiento explícito.
+## 2. Problema y propuesta
+El fiado de una tienda de barrio vive en una libreta. Anotarlo es fácil; cobrarlo exige acordarse de cada persona, ir con cada una y saber quién ya pagó.
 
-## Límites conocidos (honestos)
-- El pago por **enlace de pago** está en el cliente de Pey pero no en la UI ni en el webhook (evento distinto, payload sin verificar).
-- La UI sondea el estado cada 2 s (no usa Realtime). Suficiente para la demo.
-- El rate limit de `/demo` es global por ventana (20 cobros / 10 min), no por IP.
-- Faltan íconos PNG para que la PWA sea instalable (ver `src/app/manifest.ts`).
-- Sin tienda real: las libretas de prueba son recreadas a mano y así deben presentarse.
+**Propuesta:** la libreta sigue siendo el punto de partida. Una foto de la página se convierte en una lista revisable de deudas, y cada deuda sale como cobro CoDi (notificación al celular o QR). Cuando Pey confirma el pago, la deuda se marca pagada.
 
-## Scripts
-`pnpm dev` · `pnpm check` · `pnpm test` · `pnpm pey:smoke` · `pnpm webhook:test` (envía un webhook firmado a tu servidor; para conciliar de verdad necesita el `TX_ID` real de un pago).
+| Quién | Qué necesita | Cómo lo atiende el prototipo |
+|---|---|---|
+| Tendero | No capturar de nuevo lo que ya escribió | Foto y revisión en lugar de captura manual |
+| Tendero | Saber quién pagó sin preguntar | Estado en vivo y conciliación por webhook |
+| Cliente | Pagar sin instalar nada | CoDi desde su app de banco |
+| Cliente cumplido | Que se note que paga | Constancia pública, solo si acepta |
+
+Estas necesidades son hipótesis del autor; **no se han validado con tenderos reales**. Las libretas de prueba son escritas a mano por el autor y así deben presentarse.
+
+## 3. Producto: alcance del MVP
+Flujo central:
+1. El tendero entra con enlace mágico y crea su tienda.
+2. Fotografía una página de la libreta (se reduce a 1600 px en el navegador).
+3. Claude lee nombres, conceptos y montos.
+4. El tendero revisa y corrige; las filas dudosas bloquean el botón de confirmar.
+5. Se guardan clientes y deudas.
+6. "Cobrar" por deuda: push CoDi al celular, con respaldo automático a QR.
+7. El webhook firmado de Pey concilia y la pantalla pasa a "Pagado".
+
+Extras: `/demo` (cobro real de $0.01 contra una tienda demo), constancia pública con consentimiento, landing con simulador sin APIs (`/`), modo presentación (`/presenta`) y lista de prueba (`/prueba`).
+
+**No construido:** cobro por enlace de pago en la interfaz y su webhook, recordatorios por WhatsApp, dictado por voz, varias sucursales.
+
+## 4. Tecnología y arquitectura
+Next.js 16 (App Router), React 19, TypeScript estricto, Tailwind 4, Zod 4, Supabase (Postgres, Auth, RLS), Anthropic API (`claude-sonnet-5-5`, visión), Vitest. Despliegue en Vercel. Decisiones en [`docs/decisiones/`](docs/decisiones/).
+
+```mermaid
+flowchart LR
+  T[Tendero · celular] -->|foto| A[Next.js API]
+  A -->|visión| C[Claude]
+  C -->|borrador| T
+  T -->|confirma| A
+  A -->|guarda| S[(Supabase)]
+  T -->|Cobrar| A
+  A -->|POST /codi/pn o /codi/qr| P[Pey API]
+  P -->|CoDi| B[App del banco del cliente]
+  B -->|autoriza| P
+  P -->|webhook firmado| W[/api/webhooks/pey]
+  W -->|GET /transaction| P
+  W -->|conciliar_cobro| S
+  T -.->|sondeo 2 s| A
+```
+
+Estructura: `src/server/` (dinero, Pey, webhook, extractor, servicios), `src/app/api/` (rutas), `src/components/` (UI y landing), `supabase/migrations/` (esquema), `scripts/` (humo y webhook de prueba), `tests/`.
+
+## 5. Integración con Pey
+Detalle verificado en [`docs/PEY_NOTES.md`](docs/PEY_NOTES.md).
+
+| Uso | Endpoint |
+|---|---|
+| Push CoDi al celular | `POST /codi/pn` |
+| QR CoDi | `POST /codi/qr` |
+| Confirmar un pago | `GET /transaction/{id}` |
+| Enlace de pago (solo cliente, sin UI) | `POST /payment-link/create` |
+
+Base `https://api.pey.mx`, autenticación `Bearer`. **No hay sandbox**: toda prueba mueve dinero real, por eso existe el tope `MAX_CHARGE_CENTS` (por defecto $1.00). Los webhooks usan Standard Webhooks; los nombres exactos de cabeceras, el formato del secreto y el lugar del `metadata` **están sin verificar** hasta el primer pago real.
+
+## 6. Inteligencia artificial
+Claude se usa en un solo punto: leer la libreta. La respuesta se fuerza a una llamada de herramienta (`registrar_libreta`) y se valida con Zod. El modelo **nunca guarda nada**; solo propone un borrador que el tendero confirma. La meta de exactitud es ≥ 85 % sobre 10 libretas de estilos distintos; **aún no se ha medido**.
+
+## 7. Seguridad y consistencia
+- Una deuda pasa a pagada solo con webhook de firma válida **y** `GET /transaction/{id}` = `PAID` con el monto exacto.
+- Idempotencia por `webhook-id`: un aviso repetido no duplica nada.
+- El monto sale de la deuda guardada, nunca del navegador; dinero en centavos enteros.
+- Tope de cobro en servidor; llaves solo del lado servidor.
+- Nada se guarda sin revisión humana; la constancia pública requiere consentimiento.
+
+Estas son reglas de implementación cubiertas por pruebas con datos simulados, no garantías probadas en producción.
+
+## 8. Guion de demostración y validación
+Guion de video de 3 minutos en [`docs/ENTREGA.md`](docs/ENTREGA.md) y en `/presenta`. Validaciones a ejecutar con llaves reales:
+1. `pnpm pey:smoke`: cobro real de $0.01 a tu propio celular.
+2. Pagar y ver el estado "pagado" por webhook.
+3. Libreta manuscrita → revisión → confirmar → cobrar por push y por QR.
+4. Reenviar el mismo webhook: no se duplica.
+5. Firma inválida: respuesta 401.
+6. `/demo` desde otro celular.
+
+## 9. Estado y siguientes pasos
+| Componente | Estado |
+|---|---|
+| Cliente Pey, webhook, conciliación, esquema SQL | Escrito y probado con datos simulados |
+| Extractor con visión | Escrito; sin llamada real ni medición de exactitud |
+| Auth, captura, revisión, cobros, demo, constancia | Escrito; sin QA en celular real |
+| Landing, simulador, presentación, lista de prueba | Hecho y revisado en navegador de escritorio y móvil emulado |
+| Migración SQL | No aplicada a ningún proyecto |
+| Despliegue | Vercel; ver `HANDOFF.md` |
+
+Siguientes pasos en orden: llaves y migración → primer cobro real → confirmar cabeceras del webhook → libretas de prueba y medición → QA en celular → íconos PWA → video y descripción.
+
+## 10. Puesta en marcha
+1. `pnpm install` · `cp .env.example .env.local`
+2. Pey: API key en https://portal.pey.mx → `PEY_API_KEY`.
+3. `ANTHROPIC_API_KEY`.
+4. Supabase: proyecto, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`; ejecutar `supabase/migrations/0001_init.sql`; Auth → Email activado y URL de redirección `/auth/callback`.
+5. `pnpm check` (tipos, lint, 29 pruebas, build; no necesitan llaves).
+6. `pnpm pey:smoke` (QR) o `SMOKE_PHONE=55XXXXXXXX pnpm pey:smoke` (push).
+7. Vercel con las mismas variables; en Pey → Developer → Create Webhook → `https://TU-DOMINIO/api/webhooks/pey`; secreto en `PEY_WEBHOOK_SECRET`.
+8. `DEMO_TIENDA_ID` con el id de tu tienda demo. Abre `/prueba` para ver qué variables faltan.
+
+Scripts: `pnpm dev` · `check` · `test` · `pey:smoke` · `webhook:test`.
+
+## 11. Recursos
+- Pey: https://docs.pey.mx/en/ · https://docs.pey.mx/openapi.json
+- Documentación de referencia de estilo: https://github.com/carlosgdelvalle/tienditapp
+- [`docs/PLAN.md`](docs/PLAN.md) · [`docs/PEY_NOTES.md`](docs/PEY_NOTES.md) · [`docs/STATUS.md`](docs/STATUS.md) · [`CLAUDE.md`](CLAUDE.md)

@@ -1,4 +1,4 @@
-# STATUS (1-dic-2026, 23:10)
+# STATUS (2-dic-2026) — ver también README §9 y HANDOFF.md
 
 ## Hecho y verificado (29 pruebas, typecheck, lint y build pasan; prueba de humo local con servidor real)
 - T0-T2, T4, T5, T7 (ver commit anterior): repo, PEY_NOTES, cliente Pey con tope, webhook firmado + idempotente + confirmado con Pey, esquema SQL con RLS, extractor con visión.
