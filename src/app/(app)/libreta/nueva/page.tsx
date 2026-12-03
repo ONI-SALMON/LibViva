@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { fileToJpegBase64 } from "@/lib/image";
+import { CameraCapture, type Captura } from "@/components/CameraCapture";
 
 interface Fila {
   nombre: string;
@@ -25,12 +25,14 @@ export default function NuevaLibreta() {
   const [fotoId, setFotoId] = useState<string | undefined>();
   const [filas, setFilas] = useState<Fila[]>([]);
 
-  async function onFile(file: File | undefined) {
-    if (!file) return;
+  const [camara, setCamara] = useState(false);
+
+  async function onCaptura(c: Captura) {
+    setCamara(false);
     setError(null);
     setPhase("reading");
     try {
-      const imageBase64 = await fileToJpegBase64(file);
+      const imageBase64 = c.base64;
       const r = await fetch("/api/libreta/extraer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -97,18 +99,15 @@ export default function NuevaLibreta() {
       <main className="space-y-5 pt-6">
         <h1 className="text-2xl font-bold">Fotografía una página</h1>
         <p className="text-stone-600">Con buena luz, la página completa y derecha.</p>
-        <label className="flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-indigo-400 bg-white text-center">
+        <button
+          onClick={() => setCamara(true)}
+          disabled={phase === "reading"}
+          className="flex min-h-40 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-indigo-400 bg-white text-center disabled:opacity-60"
+        >
           <span className="text-5xl">📷</span>
-          <span className="mt-2 text-lg font-semibold">{phase === "reading" ? "Leyendo tu libreta…" : "Tomar o elegir foto"}</span>
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="sr-only"
-            disabled={phase === "reading"}
-            onChange={(e) => onFile(e.target.files?.[0])}
-          />
-        </label>
+          <span className="mt-2 text-lg font-semibold">{phase === "reading" ? "Leyendo tu libreta…" : "Abrir cámara"}</span>
+        </button>
+        {camara && <CameraCapture onCapture={onCaptura} onCancel={() => setCamara(false)} />}
         {error && <p role="alert" className="rounded-xl bg-red-100 p-3 text-red-800">{error}</p>}
       </main>
     );

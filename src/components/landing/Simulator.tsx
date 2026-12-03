@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { chime } from "@/lib/chime";
+import { CameraCapture, type Captura } from "@/components/CameraCapture";
 
 type Fase = "foto" | "leyendo" | "revisar" | "cobrar";
 type EstadoDeuda = "pendiente" | "enviado" | "pagado";
@@ -29,6 +30,17 @@ export function Simulator() {
   const [fase, setFase] = useState<Fase>("foto");
   const [deudas, setDeudas] = useState<Deuda[]>([]);
   const timers = useRef<number[]>([]);
+  const [camara, setCamara] = useState(false);
+  const [foto, setFoto] = useState<string | null>(null);
+  const [lecturaDisp, setLecturaDisp] = useState<boolean | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/salud")
+      .then((r) => r.json())
+      .then((j) => setLecturaDisp(Boolean(j.lecturaDemo)))
+      .catch(() => setLecturaDisp(false));
+  }, []);
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   const later = (fn: () => void, ms: number) => {
@@ -41,6 +53,42 @@ export function Simulator() {
       setDeudas(EJEMPLO.map((d) => ({ ...d, estado: "pendiente", incluir: true })));
       setFase("revisar");
     }, 1800);
+  }
+
+  async function leerFoto(c: Captura) {
+    setCamara(false);
+    setAviso(null);
+    setFoto(c.dataUrl);
+    setFase("leyendo");
+    try {
+      const r = await fetch("/api/demo/extraer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageBase64: c.base64, mediaType: "image/jpeg" }),
+      });
+      const j = await r.json();
+      if (r.status === 429) throw new Error("Hay muchas lecturas en este momento. Intenta en unos minutos.");
+      if (!j.ok || !j.extraccion.paginaLegible) throw new Error("No pude leer esa foto. Prueba con más luz y la página completa.");
+      const filas = (j.extraccion.filas as { nombre: string; monto_centavos: number | null; concepto?: string }[])
+        .filter((f) => f.monto_centavos && f.nombre.trim())
+        .slice(0, 12);
+      if (filas.length === 0) throw new Error("No encontré nombres con monto en esa foto.");
+      setDeudas(
+        filas.map((f, i) => ({
+          id: `r${i}`,
+          nombre: f.nombre.trim(),
+          concepto: f.concepto ?? "",
+          centavos: f.monto_centavos as number,
+          estado: "pendiente" as const,
+          incluir: true,
+        })),
+      );
+      setFase("revisar");
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : "No pude leer esa foto.");
+      setFoto(null);
+      setFase("foto");
+    }
   }
 
   function confirmar() {
@@ -60,6 +108,8 @@ export function Simulator() {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
     setDeudas([]);
+    setFoto(null);
+    setAviso(null);
     setFase("foto");
   }
 
@@ -69,7 +119,11 @@ export function Simulator() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
       <div className="relative -rotate-1 rounded-sm bg-[#dde3e6] p-5 text-[#1b2a3a] shadow-[8px_10px_0_#000]">
-        <p className="font-mono text-xs uppercase tracking-widest text-[#1b2a3a]/60">Libreta de ejemplo · tienda en la Narvarte</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-[#1b2a3a]/60">{foto ? "Tu foto · no se guarda" : "Libreta de ejemplo · tienda en la Narvarte"}</p>
+        {foto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={foto} alt="Tu foto de la libreta" className="mt-3 max-h-[420px] w-full object-contain" />
+        ) : (
         <ul className="ruled mt-3 font-[family-name:var(--font-hand)] text-3xl leading-[56px]">
           {EJEMPLO.map((d) => (
             <li key={d.id} className="flex justify-between gap-3">
@@ -80,6 +134,7 @@ export function Simulator() {
             </li>
           ))}
         </ul>
+        )}
         {fase === "leyendo" && (
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-hidden">
             <div className="foil-bg absolute inset-x-0 h-2 animate-[scan_1.8s_ease-in-out_forwards] opacity-90" />
@@ -87,6 +142,7 @@ export function Simulator() {
         )}
       </div>
 
+      {camara && <CameraCapture onCapture={leerFoto} onCancel={() => setCamara(false)} />}
       <div className="flex flex-col gap-4">
         <p role="note" className="w-fit border border-amber-300/60 px-3 py-1 font-mono text-xs uppercase tracking-widest text-amber-200">
           Simulación · no se envía ningún cobro
@@ -94,10 +150,25 @@ export function Simulator() {
 
         {fase === "foto" && (
           <div className="space-y-3">
-            <p className="text-lg text-[#c3cfc9]">Esto es lo que ve la cámara. Así empieza.</p>
-            <button onClick={tomarFoto} className="min-h-14 w-full bg-[#e9efec] px-6 font-[family-name:var(--font-display)] text-xl uppercase tracking-wide text-[#0b0d0c] hover:bg-white sm:w-auto">
-              Tomar foto de la libreta
-            </button>
+            <p className="text-lg text-[#c3cfc9]">Usa la libreta de ejemplo, o fotografía una tuya.</p>
+            <div className="flex flex-wrap gap-3">
+              <button onClick={tomarFoto} className="min-h-14 bg-[#e9efec] px-6 font-[family-name:var(--font-display)] text-xl uppercase tracking-wide text-[#0b0d0c] hover:bg-white">
+                Usar la de ejemplo
+              </button>
+              <button
+                onClick={() => setCamara(true)}
+                disabled={!lecturaDisp}
+                className="min-h-14 border-2 border-[#7df9ff] px-6 font-[family-name:var(--font-display)] text-xl uppercase tracking-wide text-[#7df9ff] hover:bg-[#7df9ff] hover:text-[#0b0d0c] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Usar mi cámara
+              </button>
+            </div>
+            <p className="text-sm text-[#9aa8a2]">
+              {lecturaDisp === false
+                ? "La lectura con tu cámara se activa cuando Claude está configurado en este despliegue."
+                : "Con tu cámara, Claude lee tu foto de verdad. La foto no se guarda; el cobro sigue siendo simulado."}
+            </p>
+            {aviso && <p role="alert" className="border border-amber-300/60 p-3 text-amber-200">{aviso}</p>}
           </div>
         )}
 

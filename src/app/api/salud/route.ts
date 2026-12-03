@@ -13,5 +13,5 @@ export async function GET() {
     demo: has("DEMO_TIENDA_ID"),
   };
   const demoListo = checks.pey && checks.webhook && checks.supabase && checks.demo;
-  return NextResponse.json({ ok: true, checks, demoListo, maxChargeCents: Number(process.env.MAX_CHARGE_CENTS ?? 100) });
+  return NextResponse.json({ ok: true, checks, demoListo, lecturaDemo: checks.anthropic, maxChargeCents: Number(process.env.MAX_CHARGE_CENTS ?? 100) });
 }

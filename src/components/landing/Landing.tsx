@@ -57,6 +57,7 @@ export function Landing() {
             <li><a href="#por-que" className="hover:text-white">Por qué</a></li>
             <li><a href="#sigue" className="hover:text-white">Lo que sigue</a></li>
             {CREDITOS.codigo && <li><a href={CREDITOS.codigo} className="hover:text-white">Código</a></li>}
+            <li><Link href="/login" className="border border-[#e9efec] px-3 py-1 font-semibold hover:bg-[#e9efec] hover:text-[#0b0d0c]">Entrar</Link></li>
           </ul>
           <a href="#prueba" className="text-sm font-semibold sm:hidden">Pruébalo</a>
         </nav>

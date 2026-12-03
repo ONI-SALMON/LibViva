@@ -46,6 +46,8 @@ Flujo central:
 6. "Cobrar" por deuda: push CoDi al celular, con respaldo automático a QR.
 7. El webhook firmado de Pey concilia y la pantalla pasa a "Pagado".
 
+Cámara: visor en vivo con guía de encuadre y linterna (`getUserMedia`), con respaldo a la cámara nativa o galería; se usa en `/libreta/nueva` y en el simulador de la landing (lectura pública sin guardar nada: `POST /api/demo/extraer`, límite por IP aproximado y por instancia). Aún no probada en un celular real.
+
 Extras: `/demo` (cobro real de $0.01 contra una tienda demo), constancia pública con consentimiento, landing con simulador sin APIs (`/`), modo presentación (`/presenta`) y lista de prueba (`/prueba`).
 
 **No construido:** cobro por enlace de pago en la interfaz y su webhook, recordatorios por WhatsApp, dictado por voz, varias sucursales.
