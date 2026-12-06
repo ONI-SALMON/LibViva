@@ -1,6 +1,6 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { extraerLibreta, ExtractionError, type VisionClient } from "@/server/extractor/extract";
+import { extraerLibreta, ExtractionError } from "@/server/extractor/extract";
+import { visionFromEnv } from "@/server/extractor/provider";
 
 /**
  * Public, stateless reading of a notebook photo for the landing simulator.
@@ -32,8 +32,8 @@ function limited(ip: string): boolean {
 }
 
 export async function POST(request: Request) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return Response.json({ ok: false, error: "not_configured" }, { status: 503 });
+  const vision = visionFromEnv();
+  if (!vision) return Response.json({ ok: false, error: "not_configured" }, { status: 503 });
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ ok: false, error: "invalid_body" }, { status: 400 });
 
@@ -41,8 +41,8 @@ export async function POST(request: Request) {
   if (limited(ip)) return Response.json({ ok: false, error: "rate_limited" }, { status: 429 });
 
   try {
-    const extraccion = await extraerLibreta(new Anthropic({ apiKey }) as unknown as VisionClient, {
-      model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+    const extraccion = await extraerLibreta(vision.client, {
+      model: vision.model,
       imageBase64: parsed.data.imageBase64,
       mediaType: parsed.data.mediaType,
     });

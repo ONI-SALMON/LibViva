@@ -1,8 +1,6 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
 import { env } from "./env";
 import { createPeyClient } from "./pey/client";
-import type { VisionClient } from "./extractor/extract";
 import type { CobroRepo } from "./services/cobros";
 import { supabaseAdmin } from "./supabase-store";
 
@@ -13,10 +11,6 @@ export function peyClient() {
     baseUrl: e.PEY_API_BASE,
     maxChargeCents: e.MAX_CHARGE_CENTS,
   });
-}
-
-export function visionClient(): VisionClient {
-  return new Anthropic({ apiKey: env().ANTHROPIC_API_KEY }) as unknown as VisionClient;
 }
 
 /** Writes cobros with the service role (the tendero can only READ cobros under RLS). */

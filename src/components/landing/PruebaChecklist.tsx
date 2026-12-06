@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-type Checks = Record<"pey" | "webhook" | "anthropic" | "supabase" | "demo", boolean>;
+type Checks = Record<"pey" | "webhook" | "vision" | "supabase" | "demo", boolean>;
 
 const FILAS: { k: keyof Checks; t: string; como: string }[] = [
   { k: "supabase", t: "Supabase", como: "Aplica supabase/migrations/0001_init.sql y pon SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY." },
-  { k: "anthropic", t: "Claude (visión)", como: "Pon ANTHROPIC_API_KEY. Prueba con una libreta escrita a mano en /libreta/nueva." },
+  { k: "vision", t: "Lectura de fotos (Claude o Gemini)", como: "Elige VISION_PROVIDER (anthropic o gemini) y pon la llave de ese proveedor: ANTHROPIC_API_KEY o GEMINI_API_KEY. Prueba con una libreta escrita a mano en /libreta/nueva." },
   { k: "pey", t: "Pey API", como: "Pon PEY_API_KEY. No hay sandbox: cada cobro es real y está topado por MAX_CHARGE_CENTS." },
   { k: "webhook", t: "Webhook de Pey", como: "Registra https://TU-DOMINIO/api/webhooks/pey en Pey y pon PEY_WEBHOOK_SECRET. Verifica nombres de cabeceras con pnpm webhook:test." },
   { k: "demo", t: "Tienda demo", como: "Crea la tienda de la demo y pon su id en DEMO_TIENDA_ID." },

@@ -137,3 +137,6 @@ Scripts: `pnpm dev` · `check` · `test` · `pey:smoke` · `webhook:test`.
 - Pey: https://docs.pey.mx/en/ · https://docs.pey.mx/openapi.json
 - Documentación de referencia de estilo: https://github.com/carlosgdelvalle/tienditapp
 - [`docs/PLAN.md`](docs/PLAN.md) · [`docs/PEY_NOTES.md`](docs/PEY_NOTES.md) · [`docs/STATUS.md`](docs/STATUS.md) · [`CLAUDE.md`](CLAUDE.md)
+
+### Proveedor de visión
+`VISION_PROVIDER=anthropic` (por defecto) o `gemini`; define también la llave correspondiente. Detalle en `docs/decisiones/0007-selector-proveedor-vision.md`.

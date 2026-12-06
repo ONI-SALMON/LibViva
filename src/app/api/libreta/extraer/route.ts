@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { HttpError, jsonError, requireTienda } from "@/server/auth";
-import { env } from "@/server/env";
-import { visionClient } from "@/server/deps";
+import { visionFromEnv } from "@/server/extractor/provider";
 import { extraerLibreta, ExtractionError } from "@/server/extractor/extract";
 
 const body = z.object({
@@ -12,13 +11,15 @@ const body = z.object({
 export async function POST(request: Request) {
   try {
     const s = await requireTienda();
+    const vision = visionFromEnv();
+    if (!vision) throw new HttpError(503, "vision_not_configured");
     const parsed = body.safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw new HttpError(400, "invalid_body");
 
     let extraccion;
     try {
-      extraccion = await extraerLibreta(visionClient(), {
-        model: env().ANTHROPIC_MODEL,
+      extraccion = await extraerLibreta(vision.client, {
+        model: vision.model,
         imageBase64: parsed.data.imageBase64,
         mediaType: parsed.data.mediaType,
       });

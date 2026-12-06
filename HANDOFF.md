@@ -27,3 +27,6 @@ Rúbrica y reglas oficiales; si la postulación se cierra antes del 12-dic (posi
 
 ## Archivos clave
 `README.md` · `docs/PLAN.md` · `docs/PEY_NOTES.md` · `docs/STATUS.md` · `docs/decisiones/` · `docs/ENTREGA.md`.
+
+## Proveedor de visión (Claude o Gemini)
+Variable `VISION_PROVIDER=anthropic|gemini`. Pon la llave del elegido (`ANTHROPIC_API_KEY` o `GEMINI_API_KEY`) y opcionalmente `GEMINI_MODEL` (por defecto `gemini-3.8-flash`). `/api/salud` reporta `proveedorVision`. Sin probar con llave real de Gemini. Ver `docs/decisiones/0007-selector-proveedor-vision.md`.
