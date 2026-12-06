@@ -53,6 +53,9 @@ export default async function Home() {
       >
         📷 Fotografiar mi libreta
       </Link>
+      <Link href="/pagos" className="flex min-h-12 items-center justify-center rounded-2xl border border-stone-300 bg-white font-semibold">
+        Ver mis pagos
+      </Link>
 
       {deudas.length === 0 ? (
         <p className="rounded-xl bg-white p-5 text-stone-600">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Simulator } from "./Simulator";
 import { RealCharge } from "./RealCharge";
+import { PagosEnVivo } from "./PagosEnVivo";
 
 /** Fill these when known. Nothing is shown for a null value. */
 const CREDITOS: { autor: string | null; codigo: string | null; contacto: string | null } = {
@@ -119,6 +120,7 @@ export function Landing() {
               Pide el cobro, autorízalo desde tu app de banco y mira cómo la pantalla cambia a “Pagado” cuando Pey avisa. Es un cobro CoDi real de $0.01.
             </p>
             <RealCharge />
+            <PagosEnVivo />
           </div>
         </section>
 

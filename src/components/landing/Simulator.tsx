@@ -248,6 +248,21 @@ export function Simulator() {
                 <dd className="foil-text text-xl">{mxn(cobrado)}</dd>
               </div>
             </dl>
+            {deudas.some((d) => d.estado === "pagado") && (
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-[#8a9993]">Historial de pagos · simulado</p>
+                <ul className="mt-2 divide-y divide-[#26302d] border-y border-[#26302d] text-sm">
+                  {deudas
+                    .filter((d) => d.estado === "pagado")
+                    .map((d) => (
+                      <li key={d.id} className="flex justify-between py-2">
+                        <span>{d.nombre} · Push CoDi</span>
+                        <span className="font-mono">{mxn(d.centavos)} · Pagado</span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
             <button onClick={reiniciar} className="text-sm text-[#9aa8a2] underline underline-offset-4">
               Empezar de nuevo
             </button>
