@@ -68,7 +68,12 @@ export function Simulator() {
       });
       const j = await r.json();
       if (r.status === 429) throw new Error("Hay muchas lecturas en este momento. Intenta en unos minutos.");
-      if (!j.ok || !j.extraccion.paginaLegible) throw new Error("No pude leer esa foto. Prueba con más luz y la página completa.");
+      if (!j.ok) {
+        if (j.error === "not_configured") throw new Error("La lectura de fotos todavía no está configurada en este sitio (falta la llave del modelo).");
+        if (j.error === "extraction_failed") throw new Error("El modelo respondió, pero no pude armar una lista con esa foto. Prueba con más luz y la página completa.");
+        throw new Error(`No se pudo contactar al modelo${j.detalle ? ` (${j.detalle})` : ""}. Revisa la llave y el modelo configurados.`);
+      }
+      if (!j.extraccion.paginaLegible) throw new Error("El modelo dice que la página no se alcanza a leer. Prueba con más luz y la página completa.");
       const filas = (j.extraccion.filas as { nombre: string; monto_centavos: number | null; concepto?: string }[])
         .filter((f) => f.monto_centavos && f.nombre.trim())
         .slice(0, 12);

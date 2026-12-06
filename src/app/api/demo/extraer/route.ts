@@ -48,7 +48,14 @@ export async function POST(request: Request) {
     });
     return Response.json({ ok: true, extraccion });
   } catch (e) {
-    if (e instanceof ExtractionError) return Response.json({ ok: false, error: "extraction_failed" }, { status: 422 });
-    return Response.json({ ok: false, error: "server_error" }, { status: 500 });
+    if (e instanceof ExtractionError) {
+      console.error("[demo/extraer] extraction_failed:", e.message);
+      return Response.json({ ok: false, error: "extraction_failed" }, { status: 422 });
+    }
+    // Only a short status code is exposed (e.g. gemini_http_403, anthropic_401), never bodies or keys.
+    const status = (e as { status?: number }).status;
+    const detalle = e instanceof Error && /^gemini_http_\d+$/.test(e.message) ? e.message : status ? `${vision.provider}_${status}` : vision.provider;
+    console.error("[demo/extraer] provider error:", detalle);
+    return Response.json({ ok: false, error: "server_error", detalle }, { status: 502 });
   }
 }
