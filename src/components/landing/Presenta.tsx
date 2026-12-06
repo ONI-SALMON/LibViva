@@ -21,7 +21,7 @@ const SLIDES: Slide[] = [
     tiempo: "0:20–0:45",
     titulo: "Foto a la libreta. Un cobro CoDi por nombre.",
     cuerpo: "Claude lee la letra, el tendero revisa, y cada deuda sale como cobro CoDi.",
-    guion: "Libreta Viva toma una foto de la página, Claude lee nombres y montos, y tú confirmas la lista. Después cada deuda sale como un cobro CoDi.",
+    guion: "LibViva toma una foto de la página, Claude lee nombres y montos, y tú confirmas la lista. Después cada deuda sale como un cobro CoDi.",
   },
   {
     tiempo: "0:45–1:50",
@@ -80,7 +80,7 @@ export function Presenta() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip px-6 py-5">
       <header className="flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[#8a9993]">
-        <Link href="/" className="hover:text-white">← Libreta Viva</Link>
+        <Link href="/" className="hover:text-white">← LibViva</Link>
         <span>{i + 1} / {SLIDES.length} · {s.tiempo}{reloj ? ` · ⏱ ${reloj}` : ""}</span>
       </header>
 

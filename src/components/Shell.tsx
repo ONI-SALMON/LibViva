@@ -8,7 +8,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-20 border-b border-[#26302d] bg-[#0b0d0c]/90 backdrop-blur">
         <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
           <Link href="/" className="font-[family-name:var(--font-display)] text-xl uppercase tracking-wide">
-            Libreta Viva
+            LibViva
           </Link>
           <nav aria-label="Principal" className="flex gap-4 text-sm">
             <Link href="/" className="underline-offset-4 hover:underline">Mi libreta</Link>

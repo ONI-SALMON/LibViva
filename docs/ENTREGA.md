@@ -10,7 +10,7 @@ Criterio: debe entenderse en una frase y poner CoDi/Pey en el centro, porque el 
 ## Descripción del proyecto (≤ 500 palabras)
 > Borrador. Antes de enviarla, cambiar lo que no se haya logrado con un cobro real.
 
-**Libreta Viva** convierte la libreta de fiado de una tienda de barrio en cobros CoDi: la foto de la libreta se vuelve un cobro por cada nombre, y la deuda se tacha cuando Pey confirma el pago.
+**LibViva** convierte la libreta de fiado de una tienda de barrio en cobros CoDi: la foto de la libreta se vuelve un cobro por cada nombre, y la deuda se tacha cuando Pey confirma el pago.
 
 **El problema.** El fiado se anota a mano. Anotarlo es fácil; lo difícil es acordarse de cobrarlo, ir con cada persona y saber quién ya pagó.
 

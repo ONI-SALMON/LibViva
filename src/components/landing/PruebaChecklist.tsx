@@ -32,7 +32,7 @@ export function PruebaChecklist() {
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-10">
-      <Link href="/" className="font-mono text-xs uppercase tracking-widest text-[#8a9993] hover:text-white">← Libreta Viva</Link>
+      <Link href="/" className="font-mono text-xs uppercase tracking-widest text-[#8a9993] hover:text-white">← LibViva</Link>
       <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl uppercase">Lista de prueba</h1>
       <p className="mt-2 text-[#c3cfc9]">Verde significa que la variable existe en este despliegue. No prueba que la llave sea válida: eso lo hacen los pasos de abajo.</p>
 

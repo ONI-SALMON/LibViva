@@ -1,4 +1,4 @@
-# Libreta Viva
+# LibViva
 
 Foto a la libreta de fiado, un cobro CoDi por cada nombre, y la deuda se tacha sola cuando el dinero llega. Hecho para el **Hackatón México 2026** (reto CoDi + API de Pey).
 

@@ -49,7 +49,7 @@ export function Landing() {
       <header className="sticky top-0 z-30 border-b border-[#26302d] bg-[#0b0d0c]/90 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
           <a href="#inicio" className="font-[family-name:var(--font-display)] text-xl uppercase tracking-wide">
-            Libreta Viva
+            LibViva
           </a>
           <ul className="hidden gap-x-5 text-sm text-[#c3cfc9] sm:flex">
             <li><a href="#prueba" className="hover:text-white">Pruébalo</a></li>

@@ -32,7 +32,7 @@ export default function LoginPage() {
       </span>
 
       <Link href="/" className="font-[family-name:var(--font-display)] text-xl uppercase tracking-wide">
-        ← Libreta Viva
+        ← LibViva
       </Link>
 
       <main className="mx-auto mt-14 max-w-md pl-8 sm:pl-0">

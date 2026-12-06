@@ -5,7 +5,7 @@ import "@fontsource/caveat/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Libreta Viva — foto a tu libreta, un cobro CoDi por cada nombre",
+  title: "LibViva — foto a tu libreta, un cobro CoDi por cada nombre",
   description:
     "Foto a la libreta de fiado, un cobro CoDi por cada nombre, y la deuda se tacha sola cuando el dinero llega. Hackatón México 2026.",
   manifest: "/manifest.webmanifest",
