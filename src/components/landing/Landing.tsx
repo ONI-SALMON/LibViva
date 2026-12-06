@@ -76,11 +76,11 @@ export function Landing() {
           <div className="mx-auto grid max-w-6xl gap-10 pl-10 sm:pl-24 lg:grid-cols-[1.4fr_1fr] lg:items-center">
             <div>
               <p className={label}>Hackatón México 2026 · reto CoDi + Pey API</p>
-              <h1 className="mt-5 font-[family-name:var(--font-display)] text-[clamp(3.25rem,10vw,8.5rem)] uppercase leading-[1.0]">
-                Quién te debe, ya está en tu libreta.
+              <h1 className="mt-5 font-[family-name:var(--font-display)] text-[clamp(2.75rem,8vw,6.5rem)] uppercase leading-[1.02]">
+                Foto a tu libreta, un cobro CoDi por cada nombre.
               </h1>
               <p className="mt-6 max-w-xl text-xl text-[#c3cfc9]">
-                Foto a la libreta de fiado, un cobro CoDi por cada nombre, y la línea se tacha sola cuando el dinero llega.
+                Revisas lo que leímos, cobras con CoDi y la línea se tacha sola cuando el dinero llega.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#prueba" className="inline-flex min-h-12 items-center bg-[#e9efec] px-6 font-semibold text-[#0b0d0c] hover:bg-white">Pruébalo</a>

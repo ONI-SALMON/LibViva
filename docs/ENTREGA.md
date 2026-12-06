@@ -1,9 +1,9 @@
 # Entregables del hackatón
 
-## Frase de una línea (elegir una; falta decidir)
-1. La libreta del fiado que cobra sola por CoDi.
-2. Foto a tu libreta, un cobro CoDi por cada nombre.
-3. CoDi para la libreta del fiado.
+## Frase de una línea (elegida)
+**Foto a tu libreta, un cobro CoDi por cada nombre.**
+
+Descartada: "La libreta del fiado que cobra sola por CoDi", porque el tendero revisa y confirma antes de cobrar; "cobra sola" prometería más de lo que hace. Descartada: "CoDi para la libreta del fiado", porque no muestra qué hace el producto.
 
 Criterio: debe entenderse en una frase y poner CoDi/Pey en el centro, porque el reto es de ese patrocinador.
 
