@@ -13,6 +13,8 @@ interface Deuda {
   centavos: number;
   estado: EstadoDeuda;
   incluir: boolean;
+  /** amount as typed while editing */
+  pesos?: string;
 }
 
 const EJEMPLO: Omit<Deuda, "estado" | "incluir">[] = [
@@ -95,6 +97,16 @@ export function Simulator() {
       setFase("foto");
     }
   }
+
+  function editar(id: string, patch: Partial<Deuda>) {
+    setDeudas((ds) => ds.map((d) => (d.id === id ? { ...d, ...patch } : d)));
+  }
+
+  function agregarFila() {
+    setDeudas((ds) => [...ds, { id: `n${Date.now()}`, nombre: "", concepto: "", centavos: 0, pesos: "", estado: "pendiente", incluir: true }]);
+  }
+
+  const filasInvalidas = deudas.some((d) => d.incluir && (d.centavos <= 0 || !d.nombre.trim()));
 
   function confirmar() {
     setDeudas((ds) => ds.filter((d) => d.incluir));
@@ -185,31 +197,44 @@ export function Simulator() {
 
         {fase === "revisar" && (
           <div className="space-y-3">
-            <p className="text-lg text-[#c3cfc9]">Esto fue lo que leyó. Nada se guarda hasta que tú lo confirmes.</p>
+            <p className="text-lg text-[#c3cfc9]">Esto fue lo que leyó. Corrige cualquier nombre o monto; nada se guarda hasta que tú lo confirmes.</p>
             <ul className="divide-y divide-[#26302d] border-y border-[#26302d]">
               {deudas.map((d) => (
-                <li key={d.id}>
-                  <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-2">
-                    <span className="flex items-center gap-3">
-                      <input
-                        type="checkbox"
-                        checked={d.incluir}
-                        onChange={(e) => setDeudas((ds) => ds.map((x) => (x.id === d.id ? { ...x, incluir: e.target.checked } : x)))}
-                        className="size-5 accent-[#7df9ff]"
-                      />
-                      <span>
-                        {d.nombre}
-                        <span className="block text-sm text-[#8a9993]">{d.concepto}</span>
-                      </span>
-                    </span>
-                    <span className="font-mono">{mxn(d.centavos)}</span>
-                  </label>
+                <li key={d.id} className={`flex items-center gap-3 py-2 ${d.incluir ? "" : "opacity-50"}`}>
+                  <input
+                    type="checkbox"
+                    aria-label={`Incluir a ${d.nombre || "esta fila"}`}
+                    checked={d.incluir}
+                    onChange={(e) => editar(d.id, { incluir: e.target.checked })}
+                    className="size-5 shrink-0 accent-[#7df9ff]"
+                  />
+                  <input
+                    aria-label="Nombre"
+                    value={d.nombre}
+                    onChange={(e) => editar(d.id, { nombre: e.target.value })}
+                    className="min-h-11 min-w-0 flex-1 border border-[#3b4a45] bg-[#131716] px-2 text-[#e9efec] focus:border-[#7df9ff] focus:outline-none"
+                  />
+                  <input
+                    aria-label="Monto en pesos"
+                    inputMode="decimal"
+                    value={d.pesos ?? String(d.centavos / 100)}
+                    onChange={(e) => {
+                      const txt = e.target.value;
+                      const n = Number(txt.replace(",", "."));
+                      editar(d.id, { pesos: txt, centavos: Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0 });
+                    }}
+                    className={`min-h-11 w-24 border bg-[#131716] px-2 font-mono text-[#e9efec] focus:outline-none ${d.incluir && d.centavos <= 0 ? "border-amber-300" : "border-[#3b4a45] focus:border-[#7df9ff]"}`}
+                  />
                 </li>
               ))}
             </ul>
+            <button onClick={agregarFila} className="text-sm text-[#c3cfc9] underline underline-offset-4 hover:text-white">
+              Agregar una fila que no leí
+            </button>
+            {filasInvalidas && <p role="note" className="text-sm text-amber-200">Faltan nombres o montos por corregir (en ámbar).</p>}
             <button
               onClick={confirmar}
-              disabled={!deudas.some((d) => d.incluir)}
+              disabled={!deudas.some((d) => d.incluir) || filasInvalidas}
               className="min-h-14 w-full bg-[#e9efec] px-6 font-[family-name:var(--font-display)] text-xl uppercase tracking-wide text-[#0b0d0c] disabled:opacity-40 sm:w-auto"
             >
               Confirmar y guardar
