@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PaymentPanel, type CobroCreado } from "./PaymentPanel";
+import { input } from "./ui";
 
 const ERRORS: Record<string, string> = {
   monto_sobre_tope: "Este monto supera el tope de seguridad configurado.",
@@ -48,7 +49,7 @@ export function CobrarButton({
     return (
       <button
         onClick={() => setOpen(true)}
-        className="min-h-12 rounded-xl bg-indigo-700 px-5 font-semibold text-white active:scale-95"
+        className="min-h-12 bg-[#0b0d0c] px-5 font-[family-name:var(--font-display)] text-lg uppercase tracking-wide text-[#e9efec] active:translate-y-px"
       >
         Cobrar
       </button>
@@ -65,14 +66,14 @@ export function CobrarButton({
         />
       ) : (
         <>
-          <label className="block text-sm">
+          <label className="block font-mono text-xs uppercase tracking-widest text-[#44566a]">
             Celular del cliente (10 dígitos)
             <input
               inputMode="numeric"
               maxLength={10}
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-              className="mt-1 block min-h-12 w-full rounded-xl border border-stone-300 px-3 text-lg"
+              className={`${input} mt-1 normal-case tracking-normal`}
               placeholder="55 1234 5678"
             />
           </label>
@@ -80,19 +81,19 @@ export function CobrarButton({
             <button
               disabled={busy || phone.length !== 10}
               onClick={() => cobrar("push")}
-              className="min-h-12 flex-1 rounded-xl bg-indigo-700 font-semibold text-white disabled:opacity-40"
+              className="min-h-12 flex-1 bg-[#0b0d0c] font-semibold text-[#e9efec] disabled:opacity-40"
             >
               Enviar a su celular
             </button>
             <button
               disabled={busy}
               onClick={() => cobrar("qr")}
-              className="min-h-12 flex-1 rounded-xl border-2 border-indigo-700 font-semibold text-indigo-700 disabled:opacity-40"
+              className="min-h-12 flex-1 border-2 border-[#0b0d0c] font-semibold text-[#0b0d0c] disabled:opacity-40"
             >
               Mostrar QR
             </button>
           </div>
-          {err && <p className="text-sm text-red-700">{err}</p>}
+          {err && <p className="text-sm text-red-800">{err}</p>}
         </>
       )}
     </div>

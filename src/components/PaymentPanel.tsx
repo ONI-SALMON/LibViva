@@ -30,24 +30,25 @@ export function PaymentPanel({
 
   if (estado === "pagado") {
     return (
-      <div role="status" className="rounded-2xl bg-emerald-600 p-6 text-center text-white">
-        <div className="text-5xl">✅</div>
-        <p className="mt-2 text-2xl font-bold">¡Pagado!</p>
-        <p className="opacity-90">{monto} confirmados por CoDi</p>
+      <div role="status" className="foil-bg p-1">
+        <div className="bg-[#0b0d0c] p-6 text-center">
+          <p className="foil-text font-[family-name:var(--font-display)] text-6xl uppercase leading-none">Pagado</p>
+          <p className="mt-2 text-[#c9d4cf]">{monto} confirmados por CoDi</p>
+        </div>
       </div>
     );
   }
   return (
-    <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-center">
+    <div className="bg-[#dde3e6] p-4 text-center text-[#1b2a3a] shadow-[6px_8px_0_#000]">
       {cobro.canal === "push" ? (
         <>
-          <p className="text-lg font-semibold">Le llegó el cobro a su celular</p>
-          <p className="text-sm text-stone-600">Debe abrir la notificación de su banco y autorizar {monto}.</p>
+          <p className="font-[family-name:var(--font-hand)] text-3xl leading-none">Le llegó el cobro a su celular</p>
+          <p className="mt-1 text-sm text-[#44566a]">Debe abrir la notificación de su banco y autorizar {monto}.</p>
         </>
       ) : (
         <>
           {cobro.fallback && (
-            <p className="mb-2 rounded bg-amber-100 p-2 text-sm">
+            <p className="mb-2 border border-amber-700/40 bg-amber-100 p-2 text-sm">
               No se pudo enviar al celular. Que escanee este QR con la app de su banco.
             </p>
           )}
@@ -61,11 +62,11 @@ export function PaymentPanel({
           ) : (
             <p className="break-all font-mono text-xs">{cobro.qrString}</p>
           )}
-          <p className="mt-2 text-sm text-stone-600">Escanea con la app de tu banco · {monto}</p>
+          <p className="mt-2 text-sm text-[#44566a]">Escanea con la app de tu banco · {monto}</p>
         </>
       )}
-      <p className="mt-3 animate-pulse text-sm text-stone-500">Esperando el pago…</p>
-      {estado === "error" && <p className="mt-2 text-red-700">Hubo un problema con este cobro.</p>}
+      <p className="mt-3 animate-pulse font-mono text-xs uppercase tracking-widest text-[#44566a]">Esperando el pago…</p>
+      {estado === "error" && <p className="mt-2 text-red-800">Hubo un problema con este cobro.</p>}
     </div>
   );
 }

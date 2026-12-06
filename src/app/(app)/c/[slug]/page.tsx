@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { formatMXN } from "@/server/money";
+import { display, label, paper } from "@/components/ui";
 
 /** Public, informational. Only exists for clients who explicitly consented (see constancias_publicas view). */
 export default async function Constancia({ params }: { params: Promise<{ slug: string }> }) {
@@ -21,15 +22,15 @@ export default async function Constancia({ params }: { params: Promise<{ slug: s
 
   return (
     <main className="space-y-4 pt-8 text-center">
-      <p className="text-sm uppercase tracking-wide text-indigo-700">Constancia de buen pagador</p>
-      <h1 className="text-3xl font-bold">{data.nombre}</h1>
-      <div className="rounded-2xl bg-white p-5 shadow-sm">
-        <p className="text-5xl font-bold">{data.pagos_verificados}</p>
-        <p className="text-stone-600">pagos verificados con CoDi</p>
+      <p className={label}>Constancia de buen pagador</p>
+      <h1 className="font-[family-name:var(--font-hand)] text-5xl leading-none">{data.nombre}</h1>
+      <div className={`${paper} p-5`}>
+        <p className={`foil-text ${display} text-8xl leading-none`}>{data.pagos_verificados}</p>
+        <p className="text-[#44566a]">pagos verificados con CoDi</p>
         <p className="mt-3 text-lg">{formatMXN(Number(data.total_pagado_centavos))} pagados</p>
-        {desde && <p className="text-sm text-stone-500">desde {desde}</p>}
+        {desde && <p className="text-sm text-[#44566a]">desde {desde}</p>}
       </div>
-      <p className="text-xs text-stone-500">
+      <p className="text-xs text-[#8a9993]">
         Registro informativo, compartido con consentimiento de la persona. No es una calificación crediticia.
       </p>
     </main>

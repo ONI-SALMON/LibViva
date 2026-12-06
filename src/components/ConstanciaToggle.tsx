@@ -19,7 +19,7 @@ export function ConstanciaToggle({ clienteId, slug: initial }: { clienteId: stri
 
   return slug ? (
     <div className="text-sm">
-      <a className="font-medium text-indigo-700 underline" href={`/c/${slug}`}>
+      <a className="font-medium text-[#1b2a3a] underline" href={`/c/${slug}`}>
         Ver constancia de buen pagador
       </a>{" "}
       ·{" "}
@@ -28,7 +28,7 @@ export function ConstanciaToggle({ clienteId, slug: initial }: { clienteId: stri
       </button>
     </div>
   ) : (
-    <button disabled={busy} onClick={() => set(true)} className="text-sm text-indigo-700 underline">
+    <button disabled={busy} onClick={() => set(true)} className="text-sm text-[#1b2a3a] underline">
       Crear constancia (el cliente aceptó)
     </button>
   );

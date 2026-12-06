@@ -6,6 +6,7 @@ import { Shell } from "@/components/Shell";
 import { NuevaTienda } from "@/components/NuevaTienda";
 import { CobrarButton } from "@/components/CobrarButton";
 import { ConstanciaToggle } from "@/components/ConstanciaToggle";
+import { btnGhost, btnPrimary, display, label, paper } from "@/components/ui";
 
 interface DeudaRow {
   id: string;
@@ -43,32 +44,33 @@ export default async function Home() {
     <Shell>
     <main className="space-y-5">
       <header>
-        <p className="text-sm text-stone-600">{s.tiendaNombre}</p>
-        <h1 className="text-3xl font-bold">Me deben {formatMXN(total)}</h1>
+        <p className="font-[family-name:var(--font-hand)] text-2xl text-[#9aa8a2]">{s.tiendaNombre}</p>
+        <p className={label}>Me deben</p>
+        <h1 className={`${display} text-[clamp(3.5rem,18vw,5.5rem)] leading-none`}>{formatMXN(total)}</h1>
       </header>
 
       <Link
         href="/libreta/nueva"
-        className="flex min-h-14 items-center justify-center rounded-2xl bg-indigo-700 text-lg font-semibold text-white"
+        className={btnPrimary}
       >
-        📷 Fotografiar mi libreta
+        Fotografiar mi libreta
       </Link>
-      <Link href="/pagos" className="flex min-h-12 items-center justify-center rounded-2xl border border-stone-300 bg-white font-semibold">
+      <Link href="/pagos" className={btnGhost}>
         Ver mis pagos
       </Link>
 
       {deudas.length === 0 ? (
-        <p className="rounded-xl bg-white p-5 text-stone-600">
+        <p className="border border-[#26302d] p-5 text-[#9aa8a2]">
           Todavía no hay deudas. Fotografía una página de tu libreta para empezar.
         </p>
       ) : (
         <ul className="space-y-3">
           {deudas.map((d) => (
-            <li key={d.id} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+            <li key={d.id} className={`${paper} p-4`}>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-lg font-semibold">{d.cliente?.nombre ?? "Sin nombre"}</p>
-                  <p className="text-sm text-stone-600">
+                  <p className="font-[family-name:var(--font-hand)] text-3xl leading-none">{d.cliente?.nombre ?? "Sin nombre"}</p>
+                  <p className="mt-1 text-sm text-[#44566a]">
                     {formatMXN(d.monto_centavos)}
                     {d.concepto ? ` · ${d.concepto}` : ""}
                     {d.estado === "en_cobro" ? " · cobro en curso" : ""}

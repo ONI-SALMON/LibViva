@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CameraCapture, type Captura } from "@/components/CameraCapture";
+import { alertBox, btnPrimary, display, input, label } from "@/components/ui";
 
 interface Fila {
   nombre: string;
@@ -97,18 +98,19 @@ export default function NuevaLibreta() {
   if (phase === "pick" || phase === "reading") {
     return (
       <main className="space-y-5 pt-6">
-        <h1 className="text-2xl font-bold">Fotografía una página</h1>
-        <p className="text-stone-600">Con buena luz, la página completa y derecha.</p>
+        <p className={label}>Paso 1 de 3</p>
+        <h1 className={`${display} text-[clamp(2.5rem,12vw,4rem)] leading-[1.02]`}>Fotografía una página</h1>
+        <p className="text-[#9aa8a2]">Con buena luz, la página completa y derecha.</p>
         <button
           onClick={() => setCamara(true)}
           disabled={phase === "reading"}
-          className="flex min-h-40 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-indigo-400 bg-white text-center disabled:opacity-60"
+          className="flex min-h-44 w-full flex-col items-center justify-center border-2 border-dashed border-[#7df9ff]/60 bg-[#131716] text-center hover:border-[#7df9ff] disabled:opacity-60"
         >
-          <span className="text-5xl">📷</span>
-          <span className="mt-2 text-lg font-semibold">{phase === "reading" ? "Leyendo tu libreta…" : "Abrir cámara"}</span>
+          <span aria-hidden className="font-[family-name:var(--font-hand)] text-6xl text-[#7df9ff]">+</span>
+          <span className="mt-1 font-[family-name:var(--font-display)] text-xl uppercase tracking-wide">{phase === "reading" ? "Leyendo tu libreta…" : "Abrir cámara"}</span>
         </button>
         {camara && <CameraCapture onCapture={onCaptura} onCancel={() => setCamara(false)} />}
-        {error && <p role="alert" className="rounded-xl bg-red-100 p-3 text-red-800">{error}</p>}
+        {error && <p role="alert" className={alertBox}>{error}</p>}
       </main>
     );
   }
@@ -116,21 +118,22 @@ export default function NuevaLibreta() {
   const blocked = filas.some(needsFix);
   return (
     <main className="space-y-4">
-      <h1 className="text-2xl font-bold">Revisa lo que leí</h1>
-      <p className="text-sm text-stone-600">
-        Corrige lo que esté mal. Las filas en amarillo son las que no leí bien: no se guarda nada hasta que las confirmes.
+      <p className={label}>Paso 2 de 3</p>
+      <h1 className={`${display} text-[clamp(2.5rem,12vw,4rem)] leading-[1.02]`}>Revisa lo que leí</h1>
+      <p className="text-sm text-[#9aa8a2]">
+        Corrige lo que esté mal. Las filas en ámbar son las que no leí bien: no se guarda nada hasta que las confirmes.
       </p>
       <ul className="space-y-3">
         {filas.map((f, i) => (
           <li
             key={i}
-            className={`space-y-2 rounded-2xl border p-3 ${needsFix(f) ? "border-amber-400 bg-amber-50" : "border-stone-200 bg-white"}`}
+            className={`space-y-2 border p-3 ${needsFix(f) ? "border-amber-300/70 bg-amber-300/10" : "border-[#26302d] bg-[#131716]"}`}
           >
             <input
               aria-label="Nombre"
               value={f.nombre}
               onChange={(e) => upd(i, { nombre: e.target.value })}
-              className="min-h-11 w-full rounded-lg border border-stone-300 px-3 text-lg font-semibold"
+              className={`${input} font-semibold`}
             />
             <div className="flex gap-2">
               <input
@@ -139,7 +142,7 @@ export default function NuevaLibreta() {
                 value={f.pesos}
                 onChange={(e) => upd(i, { pesos: e.target.value })}
                 placeholder="$ monto"
-                className="min-h-11 w-1/2 rounded-lg border border-stone-300 px-3"
+                className={`${input} w-1/2`}
               />
               <input
                 aria-label="Celular (opcional)"
@@ -148,12 +151,12 @@ export default function NuevaLibreta() {
                 value={f.telefono}
                 onChange={(e) => setFilas((fs) => fs.map((x, k) => (k === i ? { ...x, telefono: e.target.value.replace(/\D/g, "") } : x)))}
                 placeholder="Celular (opcional)"
-                className="min-h-11 w-1/2 rounded-lg border border-stone-300 px-3"
+                className={`${input} w-1/2`}
               />
             </div>
-            {f.nota && <p className="text-xs text-amber-800">{f.nota}</p>}
+            {f.nota && <p className="text-xs text-amber-200">{f.nota}</p>}
             <button
-              className="text-sm text-red-700 underline"
+              className="text-sm text-[#ff9a9a] underline"
               onClick={() => setFilas((fs) => fs.filter((_, k) => k !== i))}
             >
               Quitar fila
@@ -161,15 +164,15 @@ export default function NuevaLibreta() {
           </li>
         ))}
       </ul>
-      {error && <p role="alert" className="rounded-xl bg-red-100 p-3 text-red-800">{error}</p>}
+      {error && <p role="alert" className={alertBox}>{error}</p>}
       <button
         disabled={blocked || filas.length === 0 || phase === "saving"}
         onClick={confirmar}
-        className="min-h-14 w-full rounded-2xl bg-indigo-700 text-lg font-semibold text-white disabled:opacity-40"
+        className={`${btnPrimary} w-full`}
       >
         {phase === "saving" ? "Guardando…" : `Confirmar ${filas.length} deudas`}
       </button>
-      {blocked && <p className="text-center text-sm text-amber-800">Faltan filas por corregir.</p>}
+      {blocked && <p className="text-center text-sm text-amber-200">Faltan filas por corregir.</p>}
     </main>
   );
 }

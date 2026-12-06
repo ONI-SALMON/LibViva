@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { alertBox, btnPrimary, display, input, label } from "./ui";
 
 export function NuevaTienda() {
   const router = useRouter();
@@ -24,22 +25,23 @@ export function NuevaTienda() {
 
   return (
     <form onSubmit={submit} className="space-y-3 pt-10">
-      <h1 className="text-2xl font-bold">¿Cómo se llama tu tienda?</h1>
+      <p className={label}>Primer paso</p>
+      <h1 className={`${display} text-[clamp(2.5rem,12vw,4rem)] leading-[1.02]`}>¿Cómo se llama tu tienda?</h1>
       <input
         required
         minLength={2}
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
-        className="block min-h-12 w-full rounded-xl border border-stone-300 px-3 text-lg"
+        className={input}
         placeholder="Abarrotes Doña Mary"
       />
       <button
         disabled={busy}
-        className="min-h-12 w-full rounded-xl bg-indigo-700 font-semibold text-white disabled:opacity-50"
+        className={`${btnPrimary} w-full`}
       >
         Continuar
       </button>
-      {err && <p className="text-red-700">No se pudo guardar. Intenta de nuevo.</p>}
+      {err && <p role="alert" className={alertBox}>No se pudo guardar. Intenta de nuevo.</p>}
     </form>
   );
 }
