@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { HttpError, jsonError, requireTienda } from "@/server/auth";
+import { describirErrorProveedor } from "@/server/extractor/errors";
 import { visionFromEnv } from "@/server/extractor/provider";
 import { extraerLibreta, ExtractionError } from "@/server/extractor/extract";
 
@@ -28,9 +29,9 @@ export async function POST(request: Request) {
         console.error("[libreta/extraer]", e.message);
         throw new HttpError(422, "extraction_failed");
       }
-      const detalle = e instanceof Error && /^gemini_[A-Za-z0-9_]+$/.test(e.message) ? e.message : (e as { status?: number }).status ? `${vision.provider}_${(e as { status?: number }).status}` : undefined;
-      console.error("[libreta/extraer] provider error", detalle ?? "unknown");
-      return Response.json({ ok: false, error: "provider_error", detalle: detalle ?? vision.provider }, { status: 502 });
+      const { detalle, log } = describirErrorProveedor(e, vision.provider);
+      console.error("[libreta/extraer] provider error", log);
+      return Response.json({ ok: false, error: "provider_error", detalle }, { status: 502 });
     }
 
     // The draft is stored for audit/metrics only; nothing becomes a debt until the tendero confirms.

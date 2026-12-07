@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { extraerLibreta, ExtractionError } from "@/server/extractor/extract";
+import { describirErrorProveedor } from "@/server/extractor/errors";
 import { visionFromEnv } from "@/server/extractor/provider";
 
 /**
@@ -52,10 +53,8 @@ export async function POST(request: Request) {
       console.error("[demo/extraer] extraction_failed:", e.message);
       return Response.json({ ok: false, error: "extraction_failed" }, { status: 422 });
     }
-    // Only a short status code is exposed (e.g. gemini_http_403, anthropic_401), never bodies or keys.
-    const status = (e as { status?: number }).status;
-    const detalle = e instanceof Error && /^gemini_[A-Za-z0-9_]+$/.test(e.message) ? e.message : status ? `${vision.provider}_${status}` : vision.provider;
-    console.error("[demo/extraer] provider error:", detalle);
+    const { detalle, log } = describirErrorProveedor(e, vision.provider);
+    console.error("[demo/extraer] provider error:", log);
     return Response.json({ ok: false, error: "server_error", detalle }, { status: 502 });
   }
 }
