@@ -35,7 +35,8 @@ async function intento(
         input_schema: toolInputSchema,
       },
     ],
-    tool_choice: { type: "tool", name: TOOL_NAME },
+    // Some models reject a forced tool ("tool"/"any"); "auto" works everywhere and the prompt demands the call.
+    tool_choice: { type: "auto" },
     messages: [
       {
         role: "user",
@@ -44,7 +45,7 @@ async function intento(
             type: "image",
             source: { type: "base64", media_type: opts.mediaType, data: opts.imageBase64 },
           },
-          { type: "text", text: nudge ? `Transcribe esta página de la libreta de fiado. ${nudge}` : "Transcribe esta página de la libreta de fiado." },
+          { type: "text", text: nudge ? `Transcribe esta página de la libreta de fiado. Responde únicamente llamando a la herramienta registrar_libreta. ${nudge}` : "Transcribe esta página de la libreta de fiado. Responde únicamente llamando a la herramienta registrar_libreta." },
         ],
       },
     ],

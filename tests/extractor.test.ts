@@ -28,13 +28,13 @@ describe("extraerLibreta", () => {
     expect(requiereRevision(r.filas[1])).toBe(true); // null amount must be edited by a human
   });
 
-  it("sends the image and forces the tool", async () => {
+  it("sends the image and lets the model call the tool (auto)", async () => {
     const c = fake([
       { type: "tool_use", name: "registrar_libreta", input: { paginaLegible: false, filas: [] } },
     ]);
     await extraerLibreta(c, opts);
     const args = (c.messages.create as ReturnType<typeof vi.fn>).mock.calls[0][0];
-    expect(args.tool_choice).toEqual({ type: "tool", name: "registrar_libreta" });
+    expect(args.tool_choice).toEqual({ type: "auto" });
     expect(args.messages[0].content[0].type).toBe("image");
   });
 
