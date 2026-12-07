@@ -49,18 +49,28 @@ Dirección: https://libviva.vercel.app. Ninguna de estas pruebas requiere cuenta
 
 **Equipo.** Participación individual.
 
-## Guion de video (≤ 3 min)
-| Tiempo | Pantalla | Qué decir |
-|---|---|---|
-| 0:00–0:15 | Libreta a mano → foto en el celular | El fiado vive en una libreta; lo difícil es cobrarlo. Una foto basta para empezar. |
-| 0:15–0:40 | App: lista leída, corregir un monto, confirmar | El modelo propone, el tendero decide; nada se guarda sin confirmar. |
-| 0:40–1:15 | Pulsar Cobrar: se genera el Mensaje de Cobro (push) | Aquí empieza el flujo CoDi: POST /codi/pn crea el Mensaje de Cobro. |
-| 1:15–1:50 | Celular del cliente: notificación del banco, autorizar | El cliente autoriza en su banco, no en nuestra app. |
-| 1:50–2:20 | App: la línea se tacha y aparece «Pagado» | pey avisa por webhook firmado; el servidor consulta la transacción y verifica el monto exacto antes de marcar pagado. |
-| 2:20–2:45 | `/presenta` (seguridad) o historial en «Pagos» | Aviso repetido sin efecto; tope de cobro; historial de cobros. |
-| 2:45–3:00 | Cierre | Hoy funciona el recorrido completo con un cobro real; WhatsApp y enlace de pago son lo siguiente. |
+## Guion de video (≤ 3 min): problema, demanda, impacto y modelo antes de lo técnico
 
-Reglas del video: máximo 3 minutos, público o por enlace, y debe mostrar el flujo CoDi completo, desde el Mensaje de Cobro hasta que el proyecto reacciona al resultado. Grabar con un cobro real de $0.01 (crearlo justo antes de grabar; la expiración mínima es de 360 s). Si algo falla en vivo, no presentar el simulador como cobro real.
+Reglas: máximo 3 minutos, público o por enlace, y debe mostrar el flujo CoDi completo, desde el Mensaje de Cobro hasta que el proyecto reacciona al resultado. Las cifras van con su fuente en pantalla. Nada de lo que dice «impacto» está medido: es lo que se espera, y se dice así.
+
+| Tiempo | Pantalla | Narración |
+|---|---|---|
+| 0:00–0:18 | Tu libreta de papel (toma propia) y tarjeta de título | En una tienda de barrio, el fiado se anota en una libreta. Anotar es fácil. Lo difícil es acordarse de cobrar, ir con cada persona y saber quién ya pagó. Esa libreta guarda dinero que el tendero ya prestó. |
+| 0:18–0:40 | Tarjeta con dos cifras y su fuente | No es un caso aislado. Según el DENUE, vía Data México, hay más de 1.1 millones de unidades económicas de abarrotes y alimentos en el país, 86 mil en la Ciudad de México. Y la ANPEC reporta que más de la mitad de sus afiliados ve que le piden fiado con más frecuencia. |
+| 0:40–0:58 | Tarjeta de impacto (tendero / cliente) | Si el fiado se cobra a tiempo, el tendero recupera dinero sin visitar a nadie. El cliente paga desde su celular, sin efectivo, y si acepta, queda su constancia de buen pagador. |
+| 0:58–1:14 | Tarjeta de modelo de negocio, rotulada «hipótesis» | Nuestra hipótesis: LibViva cobra una pequeña comisión solo cuando un pago se confirma. Si no se cobra, no se paga. La cifra aún no está definida ni validada con tenderos. |
+| 1:14–2:30 | App en el celular: foto → lista → corregir un monto → Cobrar → banco del cliente → «Pagado» | Así funciona. El tendero fotografía la página. El modelo propone la lista; él corrige un monto y confirma. Al pulsar Cobrar, LibViva crea el Mensaje de Cobro con la API de pey. Llega al banco del cliente, él autoriza, y la línea se tacha. Es un cobro real de un centavo. |
+| 2:30–2:50 | `/presenta` (diapositiva de seguridad) o «Pagos» | Por dentro: pey avisa por webhook firmado, el servidor consulta la transacción y verifica el monto exacto antes de marcar pagada. Un aviso repetido no cuenta dos veces. |
+| 2:50–3:00 | Frase final sobre fondo de marca | LibViva: foto a tu libreta, un cobro CoDi por cada nombre. |
+
+### Fuentes de las cifras (mostrarlas en pantalla)
+- 1,113,420 unidades económicas en comercio al por menor de abarrotes y alimentos (rama 4611), DENUE mayo 2026; Ciudad de México: 86,931. Fuente: Secretaría de Economía, Data México.
+- 51.3 % de los afiliados de la ANPEC reportó que sus clientes piden fiado con mayor frecuencia. Fuente: ANPEC, citada por Expansión (11-nov-2026).
+
+### Antes de grabar la narración
+- Confirmar las tarifas de pey: el modelo de comisión depende de que pey o los bancos no cobren ya algo por el mismo cobro.
+- No decir «ahorra X %» ni «recupera X»: no hay medición propia.
+- Si el cobro real no ocurrió, quitar «Es un cobro real de un centavo».
 
 ## Plan B del demo en vivo
 Grabar un video de respaldo del recorrido completo con un cobro real de $0.01 y tenerlo abierto en otra pestaña. Si el cobro en vivo falla, reproducirlo y decir con claridad que es una grabación.
