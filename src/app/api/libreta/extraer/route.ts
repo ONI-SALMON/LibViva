@@ -28,7 +28,7 @@ export async function POST(request: Request) {
         console.error("[libreta/extraer]", e.message);
         throw new HttpError(422, "extraction_failed");
       }
-      const detalle = e instanceof Error && /^gemini_http_\d+$/.test(e.message) ? e.message : (e as { status?: number }).status ? `${vision.provider}_${(e as { status?: number }).status}` : undefined;
+      const detalle = e instanceof Error && /^gemini_[A-Za-z0-9_]+$/.test(e.message) ? e.message : (e as { status?: number }).status ? `${vision.provider}_${(e as { status?: number }).status}` : undefined;
       console.error("[libreta/extraer] provider error", detalle ?? "unknown");
       return Response.json({ ok: false, error: "provider_error", detalle: detalle ?? vision.provider }, { status: 502 });
     }

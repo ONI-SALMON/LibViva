@@ -57,3 +57,11 @@ describe("selector de proveedor", () => {
     expect(visionFromEnv({})).toBeNull();
   });
 });
+
+describe("errores de red", () => {
+  it("nombra la causa sin filtrar la llave", async () => {
+    const f = vi.fn().mockRejectedValue(Object.assign(new TypeError("fetch failed"), { cause: { code: "ENOTFOUND" } }));
+    const client = createGeminiVisionClient({ apiKey: "K", fetchImpl: f as unknown as typeof fetch });
+    await expect(client.messages.create({ model: "m", system: "s", tools: [{ name: "t", input_schema: {} }], messages: [{ content: [{ type: "text", text: "x" }] }] })).rejects.toThrow("gemini_fetch_ENOTFOUND");
+  });
+});

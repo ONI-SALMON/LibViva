@@ -42,7 +42,9 @@ export function createGeminiVisionClient(o: Opts): VisionClient {
           `${a.system}\n\nIMPORTANTE: no hay herramientas disponibles. En lugar de llamar a ${tool.name}, ` +
           `responde SOLO con un objeto JSON que cumpla este esquema, sin texto adicional:\n${JSON.stringify(tool.input_schema)}`;
 
-        const res = await doFetch(`${base}/models/${encodeURIComponent(a.model)}:generateContent`, {
+        let res: Response;
+        try {
+          res = await doFetch(`${base}/models/${encodeURIComponent(a.model)}:generateContent`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": o.apiKey },
           body: JSON.stringify({
@@ -51,13 +53,21 @@ export function createGeminiVisionClient(o: Opts): VisionClient {
             generationConfig: { responseMimeType: "application/json", temperature: 0 },
           }),
           signal: AbortSignal.timeout(o.timeoutMs ?? 60_000),
-        });
+          });
+        } catch (e) {
+          // Short, secret-free reason: error class or network code (e.g. TimeoutError, ENOTFOUND).
+          const code = (e as { cause?: { code?: string } }).cause?.code;
+          throw new Error(`gemini_fetch_${code ?? (e instanceof Error ? e.name : "error")}`);
+        }
         // Never include the response body or request in errors: it may echo the image.
         if (!res.ok) throw new Error(`gemini_http_${res.status}`);
 
-        const json = (await res.json()) as {
-          candidates?: { content?: { parts?: { text?: string }[] } }[];
-        };
+        let json: { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+        try {
+          json = await res.json();
+        } catch {
+          throw new Error("gemini_bad_response");
+        }
         const text = (json.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("");
         let input: unknown;
         try {

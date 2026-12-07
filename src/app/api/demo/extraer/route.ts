@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     }
     // Only a short status code is exposed (e.g. gemini_http_403, anthropic_401), never bodies or keys.
     const status = (e as { status?: number }).status;
-    const detalle = e instanceof Error && /^gemini_http_\d+$/.test(e.message) ? e.message : status ? `${vision.provider}_${status}` : vision.provider;
+    const detalle = e instanceof Error && /^gemini_[A-Za-z0-9_]+$/.test(e.message) ? e.message : status ? `${vision.provider}_${status}` : vision.provider;
     console.error("[demo/extraer] provider error:", detalle);
     return Response.json({ ok: false, error: "server_error", detalle }, { status: 502 });
   }
