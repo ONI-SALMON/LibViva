@@ -137,14 +137,17 @@ export default function NuevaLibreta() {
               className={`${input} font-semibold`}
             />
             <div className="flex gap-2">
-              <input
-                aria-label="Monto en pesos"
-                inputMode="decimal"
-                value={f.pesos}
-                onChange={(e) => upd(i, { pesos: e.target.value })}
-                placeholder="$ monto"
-                className={`${input} w-1/2`}
-              />
+              <div className="relative w-1/2">
+                <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[#c3cfc9]">$</span>
+                <input
+                  aria-label="Monto en pesos"
+                  inputMode="decimal"
+                  value={f.pesos}
+                  onChange={(e) => upd(i, { pesos: e.target.value })}
+                  placeholder="monto"
+                  className={`${input} w-full pl-7`}
+                />
+              </div>
               <input
                 aria-label="Celular (opcional)"
                 inputMode="numeric"

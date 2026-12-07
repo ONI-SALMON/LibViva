@@ -215,6 +215,8 @@ export function Simulator() {
                     onChange={(e) => editar(d.id, { nombre: e.target.value })}
                     className="min-h-11 min-w-0 flex-1 border border-[#3b4a45] bg-[#131716] px-2 text-[#e9efec] focus:border-[#7df9ff] focus:outline-none"
                   />
+                  <div className="relative w-24 shrink-0">
+                    <span aria-hidden className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 font-mono text-[#c3cfc9]">$</span>
                   <input
                     aria-label="Monto en pesos"
                     inputMode="decimal"
@@ -224,8 +226,9 @@ export function Simulator() {
                       const n = Number(txt.replace(",", "."));
                       editar(d.id, { pesos: txt, centavos: Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0 });
                     }}
-                    className={`min-h-11 w-24 border bg-[#131716] px-2 font-mono text-[#e9efec] focus:outline-none ${d.incluir && d.centavos <= 0 ? "border-amber-300" : "border-[#3b4a45] focus:border-[#7df9ff]"}`}
+                    className={`min-h-11 w-full pl-6 border bg-[#131716] px-2 font-mono text-[#e9efec] focus:outline-none ${d.incluir && d.centavos <= 0 ? "border-amber-300" : "border-[#3b4a45] focus:border-[#7df9ff]"}`}
                   />
+                  </div>
                 </li>
               ))}
             </ul>
