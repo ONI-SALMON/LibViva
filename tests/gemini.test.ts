@@ -22,7 +22,7 @@ describe("gemini adapter", () => {
   });
 
   it("tolera JSON envuelto en ```", async () => {
-    const f = vi.fn().mockResolvedValue(okBody("```json\n" + JSON.stringify(rows) + "\n```"));
+    const f = vi.fn().mockImplementation(async () => okBody("```json\n" + JSON.stringify(rows) + "\n```"));
     const client = createGeminiVisionClient({ apiKey: "K", fetchImpl: f as unknown as typeof fetch });
     await expect(extraerLibreta(client, { model: "m", imageBase64: "A".repeat(200), mediaType: "image/jpeg" })).resolves.toBeTruthy();
     expect(parseJsonLoose("```\n{\"a\":1}\n```")).toEqual({ a: 1 });
@@ -30,7 +30,7 @@ describe("gemini adapter", () => {
 
   it("texto no JSON o esquema inválido => ExtractionError (nunca datos inventados)", async () => {
     for (const text of ["no sé", JSON.stringify({ filas: "x" })]) {
-      const f = vi.fn().mockResolvedValue(okBody(text));
+      const f = vi.fn().mockImplementation(async () => okBody(text));
       const client = createGeminiVisionClient({ apiKey: "K", fetchImpl: f as unknown as typeof fetch });
       await expect(extraerLibreta(client, { model: "m", imageBase64: "A".repeat(200), mediaType: "image/jpeg" })).rejects.toThrow(/model/);
     }

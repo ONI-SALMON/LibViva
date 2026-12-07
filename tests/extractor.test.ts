@@ -53,3 +53,39 @@ describe("extraerLibreta", () => {
     await expect(extraerLibreta(fake([{ type: "text" }]), opts)).rejects.toBeInstanceOf(ExtractionError);
   });
 });
+
+describe("extraerLibreta robustness", () => {
+  const ok = { type: "tool_use", name: "registrar_libreta", input: { paginaLegible: true, filas: [{ nombre: "Rosa", monto_centavos: 8500, confianza: "alta", concepto: null, nota: null }] } };
+  const ilegible = { type: "tool_use", name: "registrar_libreta", input: { paginaLegible: false, motivo: "poca_luz", filas: [] } };
+  const sequence = (...responses: unknown[][]): VisionClient => {
+    const create = vi.fn();
+    responses.forEach((content) => create.mockResolvedValueOnce({ content }));
+    return { messages: { create } };
+  };
+
+  it("accepts null concepto/nota (Gemini often emits null)", async () => {
+    const r = await extraerLibreta(sequence([ok]), opts);
+    expect(r.filas[0].concepto).toBeUndefined();
+    expect(r.filas[0].nota).toBeUndefined();
+  });
+
+  it("retries once when the first answer says unreadable", async () => {
+    const c = sequence([ilegible], [ok]);
+    const r = await extraerLibreta(c, opts);
+    expect(r.filas).toHaveLength(1);
+    expect(c.messages.create).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns the unreadable answer with its reason when both attempts fail", async () => {
+    const r = await extraerLibreta(sequence([ilegible], [ilegible]), opts);
+    expect(r.paginaLegible).toBe(false);
+    expect(r.motivo).toBe("poca_luz");
+  });
+
+  it("retries after a validation failure and throws if it persists", async () => {
+    const malo = { type: "tool_use", name: "registrar_libreta", input: { filas: "x" } };
+    await expect(extraerLibreta(sequence([malo], [malo]), opts)).rejects.toThrow(/validation/);
+    const r = await extraerLibreta(sequence([malo], [ok]), opts);
+    expect(r.filas).toHaveLength(1);
+  });
+});

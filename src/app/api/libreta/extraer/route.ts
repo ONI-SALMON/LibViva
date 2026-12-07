@@ -24,8 +24,13 @@ export async function POST(request: Request) {
         mediaType: parsed.data.mediaType,
       });
     } catch (e) {
-      if (e instanceof ExtractionError) throw new HttpError(422, "extraction_failed");
-      throw e;
+      if (e instanceof ExtractionError) {
+        console.error("[libreta/extraer]", e.message);
+        throw new HttpError(422, "extraction_failed");
+      }
+      const detalle = e instanceof Error && /^gemini_http_\d+$/.test(e.message) ? e.message : (e as { status?: number }).status ? `${vision.provider}_${(e as { status?: number }).status}` : undefined;
+      console.error("[libreta/extraer] provider error", detalle ?? "unknown");
+      return Response.json({ ok: false, error: "provider_error", detalle: detalle ?? vision.provider }, { status: 502 });
     }
 
     // The draft is stored for audit/metrics only; nothing becomes a debt until the tendero confirms.

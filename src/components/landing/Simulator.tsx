@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { mensajeIlegible } from "@/lib/ilegible";
 import { chime } from "@/lib/chime";
 import { CameraCapture, type Captura } from "@/components/CameraCapture";
 
@@ -75,7 +76,7 @@ export function Simulator() {
         if (j.error === "extraction_failed") throw new Error("El modelo respondió, pero no pude armar una lista con esa foto. Prueba con más luz y la página completa.");
         throw new Error(`No se pudo contactar al modelo${j.detalle ? ` (${j.detalle})` : ""}. Revisa la llave y el modelo configurados.`);
       }
-      if (!j.extraccion.paginaLegible) throw new Error("El modelo dice que la página no se alcanza a leer. Prueba con más luz y la página completa.");
+      if (!j.extraccion.paginaLegible) throw new Error(mensajeIlegible(j.extraccion.motivo));
       const filas = (j.extraccion.filas as { nombre: string; monto_centavos: number | null; concepto?: string }[])
         .filter((f) => f.monto_centavos && f.nombre.trim())
         .slice(0, 12);

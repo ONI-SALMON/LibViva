@@ -3,14 +3,19 @@ import { z } from "zod";
 export const filaSchema = z.object({
   nombre: z.string().min(1),
   monto_centavos: z.number().int().positive().nullable(),
-  concepto: z.string().optional(),
+  concepto: z.string().nullish().transform((v) => v ?? undefined),
   fecha: z.string().nullable().optional(),
   confianza: z.enum(["alta", "media", "baja"]),
-  nota: z.string().optional(),
+  nota: z.string().nullish().transform((v) => v ?? undefined),
 });
+
+export const MOTIVOS = ["poca_luz", "borrosa", "reflejo", "recortada", "no_es_libreta", "otro"] as const;
+export type Motivo = (typeof MOTIVOS)[number];
 
 export const extraccionSchema = z.object({
   paginaLegible: z.boolean(),
+  /** why the page could not be read, when paginaLegible is false */
+  motivo: z.enum(MOTIVOS).nullish().transform((v) => v ?? undefined),
   filas: z.array(filaSchema),
 });
 export type Extraccion = z.infer<typeof extraccionSchema>;
@@ -21,7 +26,8 @@ export const TOOL_NAME = "registrar_libreta";
 export const toolInputSchema = {
   type: "object",
   properties: {
-    paginaLegible: { type: "boolean", description: "false si la foto no permite leer la libreta" },
+    paginaLegible: { type: "boolean", description: "false SOLO si no se puede leer ningún renglón" },
+    motivo: { type: "string", enum: ["poca_luz", "borrosa", "reflejo", "recortada", "no_es_libreta", "otro"], description: "si paginaLegible es false, la razón" },
     filas: {
       type: "array",
       items: {
@@ -48,7 +54,9 @@ Reglas:
 - Si un monto es ilegible, usa null y confianza "baja".
 - Normaliza "35", "$35", "35 pesos", "treinta y cinco" a 3500 centavos.
 - Si hay tachones o letra dudosa, baja la confianza y explica en "nota".
-- Si la foto no es una libreta o no se puede leer, pon paginaLegible=false y filas=[].
+- paginaLegible=false SOLO si no puedes leer ningún renglón (no es una libreta, está muy oscura, borrosa o cortada). Indica la razón en "motivo" y filas=[].
+- Si puedes leer aunque sea un renglón, pon paginaLegible=true y devuelve lo que alcances a leer; marca confianza "baja" en lo dudoso en vez de rechazar la foto.
+- Usa null o deja fuera los campos que no apliquen; nunca inventes valores.
 - Ignora totales al pie, salvo que haya un renglón de deuda con nombre.`;
 
 /** Rows that must be edited by a human before they can be confirmed. */

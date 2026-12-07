@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CameraCapture, type Captura } from "@/components/CameraCapture";
 import { alertBox, btnPrimary, display, input, label } from "@/components/ui";
+import { mensajeErrorLectura, mensajeIlegible } from "@/lib/ilegible";
 
 interface Fila {
   nombre: string;
@@ -40,9 +41,9 @@ export default function NuevaLibreta() {
         body: JSON.stringify({ imageBase64, mediaType: "image/jpeg" }),
       });
       const j = await r.json();
-      if (!j.ok) throw new Error("No pudimos leer la foto. Intenta con más luz y la página completa.");
+      if (!j.ok) throw new Error(mensajeErrorLectura(j));
       if (!j.extraccion.paginaLegible || j.extraccion.filas.length === 0) {
-        throw new Error("La foto no se ve legible. Intenta de nuevo con más luz.");
+        throw new Error(mensajeIlegible(j.extraccion.motivo));
       }
       setFotoId(j.fotoId);
       setFilas(

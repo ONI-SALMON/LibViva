@@ -10,13 +10,17 @@ Requisitos oficiales (hackatonmexico.com/reglas, Sección 10): nombre y descripc
 
 **El problema.** En muchas tiendas de barrio el fiado vive en una libreta de papel. Anotar es fácil; lo difícil es acordarse de cobrar, ir con cada persona y saber quién ya pagó. Imagina el cierre del día: la libreta abierta, veinte nombres con cantidades a lápiz, y ninguna forma rápida de saber cuánto falta ni de pedirlo sin ir a tocar puertas. El dinero está ahí, pero cobrarlo cuesta tiempo y confianza.
 
+No es un caso aislado. El DENUE de mayo de 2026 registra 1,113,420 unidades económicas de abarrotes y alimentos en el país, 86,931 en la Ciudad de México, y la ANPEC reportó en noviembre que el 51.3 % de sus afiliados ve que le piden fiado con más frecuencia (encuesta a sus afiliados, no a todas las tiendas).
+
 **Qué hace LibViva.** El tendero fotografía una página de su libreta. Un modelo de visión lee nombres y montos y los muestra como lista. El tendero corrige lo que haga falta y confirma; hasta entonces no se guarda nada. Después cada deuda se cobra con CoDi, sin terminal y sin cambiar su forma de llevar las cuentas.
 
 **Cómo usa CoDi y la API de pey.** CoDi es el centro del producto: sin él la foto sería solo una lista. Cada cobro se crea con POST /codi/pn, que envía el Mensaje de Cobro a la app bancaria del cliente; si no se puede, se crea un QR con POST /codi/qr. Cuando el cliente autoriza en su banco, pey avisa por webhook firmado (Standard Webhooks) y LibViva consulta GET /transaction/{id} antes de marcar la deuda como pagada. La línea de la libreta se tacha sola cuando el dinero llega.
 
 **Por qué no marca pagos falsos.** Una deuda pasa a pagada solo si la firma del aviso es válida y la transacción consultada a pey está pagada por el monto exacto guardado. Un aviso repetido no cuenta dos veces, el monto nunca viene del navegador y hay un tope de cobro en el servidor. La inteligencia artificial solo propone: el tendero decide. Una constancia pública de buen pagador existe solo si la persona acepta.
 
-**Qué se puede probar.** En libviva.vercel.app hay un simulador sin APIs y lectura real de fotos con la cámara, sin cuenta. Las instrucciones de prueba están en la entrega.
+**Qué se puede probar.** En libviva.vercel.app hay un simulador sin APIs y lectura real de fotos con la cámara, sin cuenta. Las instrucciones de prueba están en la entrega. Fuentes de las cifras: Secretaría de Economía (Data México), DENUE 05/2026; ANPEC, citada por Expansión, 11-nov-2026.
+
+**Impacto esperado y modelo de negocio.** Si el fiado se cobra a tiempo, el tendero recupera dinero sin visitar a nadie y el cliente paga desde su celular, sin efectivo. Son efectos esperados, no medidos. Nuestra hipótesis de negocio es una pequeña comisión solo cuando un pago se confirma; la cifra no está definida ni validada con tenderos.
 
 **Estado honesto.** Las libretas de prueba las escribió el autor; no se ha validado con tenderos reales. No están construidos: recordatorios por WhatsApp, dictado por voz, cobro por enlace de pago en la interfaz ni varias sucursales.
 

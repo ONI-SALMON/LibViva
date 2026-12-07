@@ -16,9 +16,13 @@ export class ExtractionError extends Error {
   }
 }
 
-export async function extraerLibreta(
+const REINTENTO =
+  "Intenta de nuevo. Transcribe todo lo que alcances a leer, aunque sea con confianza baja. Usa paginaLegible=false solo si no puedes leer ningún renglón.";
+
+async function intento(
   client: VisionClient,
   opts: { model: string; imageBase64: string; mediaType: ImageMediaType },
+  nudge?: string,
 ): Promise<Extraccion> {
   const res = await client.messages.create({
     model: opts.model,
@@ -40,7 +44,7 @@ export async function extraerLibreta(
             type: "image",
             source: { type: "base64", media_type: opts.mediaType, data: opts.imageBase64 },
           },
-          { type: "text", text: "Transcribe esta página de la libreta de fiado." },
+          { type: "text", text: nudge ? `Transcribe esta página de la libreta de fiado. ${nudge}` : "Transcribe esta página de la libreta de fiado." },
         ],
       },
     ],
@@ -49,6 +53,35 @@ export async function extraerLibreta(
   const block = res.content.find((b) => b.type === "tool_use" && b.name === TOOL_NAME);
   if (!block) throw new ExtractionError("model returned no structured result");
   const parsed = extraccionSchema.safeParse(block.input);
-  if (!parsed.success) throw new ExtractionError("model output failed validation");
+  if (!parsed.success) {
+    // Only field paths and issue codes: never the model's values, which may include personal data.
+    const detail = parsed.error.issues.map((i) => `${i.path.join(".")}:${i.code}`).join(",");
+    throw new ExtractionError(`model output failed validation (${detail})`);
+  }
   return parsed.data;
+}
+
+/** One automatic retry when the page is rejected as unreadable or the output fails validation. */
+export async function extraerLibreta(
+  client: VisionClient,
+  opts: { model: string; imageBase64: string; mediaType: ImageMediaType },
+): Promise<Extraccion> {
+  let first: Extraccion | undefined;
+  let firstError: ExtractionError | undefined;
+  try {
+    first = await intento(client, opts);
+    if (first.paginaLegible && first.filas.length > 0) return first;
+  } catch (e) {
+    if (!(e instanceof ExtractionError)) throw e;
+    firstError = e;
+  }
+  try {
+    const second = await intento(client, opts, REINTENTO);
+    if (second.paginaLegible && second.filas.length > 0) return second;
+    return first && !first.paginaLegible ? first : second;
+  } catch (e) {
+    if (!(e instanceof ExtractionError)) throw e;
+    if (first) return first;
+    throw firstError ?? e;
+  }
 }
