@@ -73,7 +73,11 @@ export function createPeyClient(cfg: PeyConfig) {
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(cfg.timeoutMs ?? 15_000),
     });
-    if (!res.ok) throw new PeyError(`Pey ${method} ${path} -> ${res.status}`, res.status);
+    if (!res.ok) {
+      // Pey's error body (never our key) is kept short so it can be logged for diagnosis.
+      const txt = (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 300);
+      throw new PeyError(`Pey ${method} ${path} -> ${res.status}${txt ? ` ${txt}` : ""}`, res.status);
+    }
     return schema.parse(await res.json());
   }
 

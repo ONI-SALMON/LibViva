@@ -46,7 +46,10 @@ export async function POST(request: Request) {
   } catch (e) {
     if (e instanceof DeudaNoCobrableError) return Response.json({ ok: false, error: "deuda_no_cobrable" }, { status: 409 });
     if (e instanceof ChargeCapError) return Response.json({ ok: false, error: "monto_sobre_tope" }, { status: 422 });
-    if (e instanceof PeyError) return Response.json({ ok: false, error: "pey_error" }, { status: 502 });
+    if (e instanceof PeyError) {
+      console.error("[cobros] pey error:", e.message);
+      return Response.json({ ok: false, error: "pey_error", detalle: e.status ? `pey_${e.status}` : "pey" }, { status: 502 });
+    }
     return jsonError(e);
   }
 }

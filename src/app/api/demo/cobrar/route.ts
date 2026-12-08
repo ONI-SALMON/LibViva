@@ -83,7 +83,10 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, ...out });
   } catch (e) {
     if (e instanceof ChargeCapError) return Response.json({ ok: false, error: "monto_sobre_tope" }, { status: 422 });
-    if (e instanceof PeyError) return Response.json({ ok: false, error: "pey_error" }, { status: 502 });
+    if (e instanceof PeyError) {
+      console.error("[demo/cobrar] pey error:", e.message);
+      return Response.json({ ok: false, error: "pey_error", detalle: e.status ? `pey_${e.status}` : "pey" }, { status: 502 });
+    }
     console.error("[demo] unexpected error");
     return Response.json({ ok: false, error: "internal_error" }, { status: 500 });
   }
