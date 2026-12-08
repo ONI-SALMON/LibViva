@@ -91,6 +91,7 @@ export async function crearCobro(
         return { cobroId, canal: "push", fallback: false };
       } catch (e) {
         if (e instanceof ChargeCapError) throw e;
+        console.error("[cobros] push failed, falling back to QR:", e instanceof Error ? e.message : "unknown");
         fallback = true; // push failed -> QR below
       }
     } else if (input.canal === "push") {
