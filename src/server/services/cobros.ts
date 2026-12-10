@@ -68,7 +68,7 @@ export async function crearCobro(
     throw new DeudaNoCobrableError(deuda.estado);
   }
   const cobroId = input.newId();
-  const concept = deuda.concepto ?? "Libreta Viva";
+  const concept = deuda.concepto ?? "LibViva";
   const base = { cobroId, amountCents: deuda.montoCentavos, concept };
 
   await deps.repo.insertCobro({

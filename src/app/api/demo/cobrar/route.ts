@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       tienda_id: tiendaId,
       cliente_id: cliente.id,
       monto_centavos: DEMO_CENTS,
-      concepto: "Demo Libreta Viva",
+      concepto: "Demo LibViva",
     })
     .select("id, tienda_id, monto_centavos, estado, concepto")
     .single();

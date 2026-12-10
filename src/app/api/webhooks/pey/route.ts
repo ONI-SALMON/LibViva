@@ -22,5 +22,7 @@ export async function POST(request: Request) {
     },
     { rawBody, headers },
   );
+  // Outcome only (status + reason code): no body, headers or secrets, so a missed "Pagado" can be diagnosed from the logs.
+  console.log("[webhook/pey]", result.status, JSON.stringify(result.body));
   return Response.json(result.body, { status: result.status });
 }
