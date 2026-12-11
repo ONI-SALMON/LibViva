@@ -12,6 +12,8 @@ export interface PagoRow {
   pagado_en: string | null;
   cliente: string | null;
   concepto: string | null;
+  /** Public slug of the client's constancia, only when the client consented. */
+  constancia_slug: string | null;
 }
 
 export const ESTADO_LABEL: Record<CobroEstado, string> = {
@@ -86,7 +88,7 @@ export interface CobroJoin {
   estado: CobroEstado;
   creado_en: string;
   pagado_en: string | null;
-  deuda: Embed<{ concepto: string | null; cliente: Embed<{ nombre: string }> }>;
+  deuda: Embed<{ concepto: string | null; cliente: Embed<{ nombre: string; public_slug?: string | null }> }>;
 }
 
 const one = <T,>(x: Embed<T>): T | null => (Array.isArray(x) ? (x[0] ?? null) : x);
@@ -103,5 +105,6 @@ export function toPagoRow(c: CobroJoin): PagoRow {
     pagado_en: c.pagado_en,
     cliente: cliente?.nombre ?? null,
     concepto: deuda?.concepto ?? null,
+    constancia_slug: cliente?.public_slug ?? null,
   };
 }

@@ -62,7 +62,7 @@ export function CobrarButton({
           cobro={cobro}
           monto={monto}
           statusUrl={`/api/cobros/${cobro.cobroId}`}
-          onPaid={() => setTimeout(() => router.refresh(), 2500)}
+          onPaid={() => setTimeout(() => router.refresh(), 6000)}
         />
       ) : (
         <>

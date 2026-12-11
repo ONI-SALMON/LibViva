@@ -23,7 +23,7 @@ describe("csv", () => {
   });
   it("genera montos con dos decimales", () => {
     const csv = pagosToCsv([
-      { id: "1", canal: "qr", monto_centavos: 1, estado: "pagado", creado_en: "2026-12-05T10:00:00Z", pagado_en: null, cliente: "Ana", concepto: null },
+      { id: "1", canal: "qr", monto_centavos: 1, estado: "pagado", creado_en: "2026-12-05T10:00:00Z", pagado_en: null, cliente: "Ana", concepto: null, constancia_slug: null },
     ]);
     expect(csv.split("\n")[1]).toContain("QR CoDi,Pagado,0.01");
   });
@@ -35,5 +35,11 @@ describe("toPagoRow", () => {
     expect(toPagoRow({ ...base, deuda: { concepto: "pan", cliente: { nombre: "Rosa" } } }).cliente).toBe("Rosa");
     expect(toPagoRow({ ...base, deuda: [{ concepto: null, cliente: [{ nombre: "Memo" }] }] }).cliente).toBe("Memo");
     expect(toPagoRow({ ...base, deuda: null }).cliente).toBeNull();
+  });
+
+  it("expone la constancia solo si el cliente tiene slug público", () => {
+    const base = { id: "1", canal: "qr" as const, monto_centavos: 1, estado: "pagado" as const, creado_en: "x", pagado_en: "y" };
+    expect(toPagoRow({ ...base, deuda: { concepto: null, cliente: { nombre: "Rosa", public_slug: "abc123" } } }).constancia_slug).toBe("abc123");
+    expect(toPagoRow({ ...base, deuda: { concepto: null, cliente: { nombre: "Rosa" } } }).constancia_slug).toBeNull();
   });
 });

@@ -25,7 +25,7 @@ export default async function Pagos({ searchParams }: { searchParams: Promise<{ 
 
   const { data } = await s.db
     .from("cobros")
-    .select("id, canal, monto_centavos, estado, creado_en, pagado_en, deuda:deudas(concepto, cliente:clientes(nombre))")
+    .select("id, canal, monto_centavos, estado, creado_en, pagado_en, deuda:deudas(concepto, cliente:clientes(nombre, public_slug))")
     .order("creado_en", { ascending: false })
     .limit(200);
   const todos = ((data ?? []) as unknown as CobroJoin[]).map(toPagoRow);
@@ -84,6 +84,11 @@ export default async function Pagos({ searchParams }: { searchParams: Promise<{ 
                     {p.concepto ? ` · ${p.concepto}` : ""}
                   </p>
                   <p className="text-xs text-[#8a9993]">{fmt.format(new Date(p.pagado_en ?? p.creado_en))}</p>
+                  {p.estado === "pagado" && p.constancia_slug && (
+                    <a href={`/c/${p.constancia_slug}`} className="text-sm text-[#7df9ff] underline underline-offset-4">
+                      Ver constancia de buen pagador
+                    </a>
+                  )}
                 </div>
                 <div className="text-right">
                   <p className="font-mono font-semibold">{formatMXN(p.monto_centavos)}</p>
