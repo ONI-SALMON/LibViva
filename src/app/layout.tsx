@@ -9,6 +9,13 @@ export const metadata: Metadata = {
   description:
     "Foto a la libreta de fiado, un cobro CoDi por cada nombre, y la deuda se tacha sola cuando el dinero llega. Hackatón México 2026.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {

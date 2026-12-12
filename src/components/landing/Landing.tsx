@@ -83,7 +83,8 @@ export function Landing() {
                 Revisas lo que leímos, cobras con CoDi y la línea se tacha sola cuando el dinero llega.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#prueba" className="inline-flex min-h-12 items-center bg-[#e9efec] px-6 font-semibold text-[#0b0d0c] hover:bg-white">Pruébalo</a>
+                <Link href="/login" className="foil-bg inline-flex min-h-12 items-center px-6 font-[family-name:var(--font-display)] text-lg uppercase tracking-wide text-[#0b0d0c] hover:brightness-110">Crear cuenta de tendero</Link>
+                <a href="#prueba" className="inline-flex min-h-12 items-center border border-[#e9efec] px-6 font-semibold hover:bg-[#e9efec] hover:text-[#0b0d0c]">Pruébalo</a>
                 <a href="#real" className="inline-flex min-h-12 items-center border border-[#e9efec] px-6 font-semibold hover:bg-[#e9efec] hover:text-[#0b0d0c]">Cobro real de $0.01</a>
                 <Link href="/presenta" className="inline-flex min-h-12 items-center px-3 text-[#c3cfc9] underline underline-offset-4 hover:text-white">Ver la presentación</Link>
               </div>

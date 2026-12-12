@@ -17,7 +17,7 @@ export function RealCharge() {
       .catch(() => setS("error"));
   }, []);
 
-  if (s === null) return <p className="text-[#9aa8a2]">Revisando si el cobro real está activo…</p>;
+  if (s === null) return <p className="text-[#9aa8a2]">Conectando con el servidor de pagos…</p>;
   if (s !== "error" && s.demoListo) {
     return (
       <Link
