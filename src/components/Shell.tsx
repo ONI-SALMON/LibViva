@@ -13,6 +13,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <nav aria-label="Principal" className="flex gap-4 text-sm">
             <Link href="/" className="underline-offset-4 hover:underline">Mi libreta</Link>
             <Link href="/pagos" className="underline-offset-4 hover:underline">Pagos</Link>
+            <Link href="/inicio" className="text-[#8a9993] underline-offset-4 hover:underline hover:text-white">Inicio</Link>
           </nav>
         </div>
       </header>

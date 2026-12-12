@@ -65,7 +65,7 @@ export function Presenta() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip px-6 py-5">
       <header className="flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[#8a9993]">
-        <Link href="/" className="hover:text-white">← LibViva</Link>
+        <Link href="/inicio" className="hover:text-white">← LibViva</Link>
         <span>{i + 1} / {SLIDES.length}{reloj ? ` · ⏱ ${reloj}` : ""}</span>
       </header>
 

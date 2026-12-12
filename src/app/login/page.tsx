@@ -31,7 +31,7 @@ export default function LoginPage() {
         Fiado
       </span>
 
-      <Link href="/" className="font-[family-name:var(--font-display)] text-xl uppercase tracking-wide">
+      <Link href="/inicio" className="font-[family-name:var(--font-display)] text-xl uppercase tracking-wide">
         ← LibViva
       </Link>
 
