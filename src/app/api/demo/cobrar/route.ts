@@ -10,7 +10,7 @@ import { ChargeCapError, PeyError } from "@/server/pey/client";
  */
 const DEMO_CENTS = 1;
 const WINDOW_MIN = 10;
-const MAX_PER_WINDOW = 20;
+const MAX_PER_WINDOW = 40;
 
 const body = z.object({
   canal: z.enum(["qr", "push"]).default("qr"),

@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/server/supabase-store";
+import { estadoVisible } from "@/server/demo-estado";
 
 /** Public, minimal: exposes only the state of cobros that belong to the demo tienda. */
 export async function GET(request: Request) {
@@ -9,10 +10,10 @@ export async function GET(request: Request) {
   }
   const { data } = await supabaseAdmin()
     .from("cobros")
-    .select("estado")
+    .select("estado, creado_en")
     .eq("id", id)
     .eq("tienda_id", tiendaId)
     .maybeSingle();
   if (!data) return Response.json({ ok: false }, { status: 404 });
-  return Response.json({ ok: true, estado: data.estado });
+  return Response.json({ ok: true, estado: estadoVisible(data.estado, data.creado_en) });
 }

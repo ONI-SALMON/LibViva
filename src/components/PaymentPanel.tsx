@@ -16,11 +16,14 @@ export function PaymentPanel({
   statusUrl,
   monto,
   onPaid,
+  onRetry,
 }: {
   cobro: CobroCreado;
   statusUrl: string;
   monto: string;
   onPaid?: () => void;
+  /** When given, shows a "Nuevo cobro" button (used by the public demo to restart after cancel/expiry). */
+  onRetry?: () => void;
 }) {
   const estado = useCobroEstado(statusUrl);
   useEffect(() => {
@@ -35,6 +38,19 @@ export function PaymentPanel({
           <p className="foil-text font-[family-name:var(--font-display)] text-6xl uppercase leading-none">Pagado</p>
           <p className="mt-2 text-[#c9d4cf]">{monto} confirmados por CoDi</p>
         </div>
+      </div>
+    );
+  }
+  if (estado === "vencido") {
+    return (
+      <div role="status" className="bg-[#dde3e6] p-4 text-center text-[#1b2a3a] shadow-[6px_8px_0_#000]">
+        <p className="font-[family-name:var(--font-hand)] text-3xl leading-none">Este cobro venció</p>
+        <p className="mt-1 text-sm text-[#44566a]">No se recibió el pago a tiempo (o se canceló en el banco). No se cobró nada.</p>
+        {onRetry && (
+          <button onClick={onRetry} className="mt-3 min-h-12 w-full border-2 border-[#1b2a3a] px-4 font-semibold">
+            Generar un cobro nuevo
+          </button>
+        )}
       </div>
     );
   }
@@ -67,6 +83,11 @@ export function PaymentPanel({
       )}
       <p className="mt-3 animate-pulse font-mono text-xs uppercase tracking-widest text-[#44566a]">Esperando el pago…</p>
       {estado === "error" && <p className="mt-2 text-red-800">Hubo un problema con este cobro.</p>}
+      {onRetry && (
+        <button onClick={onRetry} className="mt-3 text-sm underline underline-offset-4">
+          ¿Te equivocaste o cancelaste? Generar un cobro nuevo
+        </button>
+      )}
     </div>
   );
 }

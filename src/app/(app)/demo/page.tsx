@@ -40,7 +40,7 @@ export default function Demo() {
       </div>
 
       {cobro ? (
-        <PaymentPanel cobro={cobro} monto="$0.01" statusUrl={`/api/demo/estado?id=${cobro.cobroId}`} />
+        <PaymentPanel cobro={cobro} monto="$0.01" statusUrl={`/api/demo/estado?id=${cobro.cobroId}`} onRetry={() => setCobro(null)} />
       ) : (
         <div className="space-y-3">
           <button

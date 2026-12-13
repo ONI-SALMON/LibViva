@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/server/supabase-store";
+import { estadoVisible } from "@/server/demo-estado";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export async function GET() {
     .order("creado_en", { ascending: false })
     .limit(10);
   if (error) return Response.json({ ok: false, error: "query_failed" }, { status: 500 });
-  const pagos = data ?? [];
+  const pagos = (data ?? []).map((p) => ({ ...p, estado: estadoVisible(p.estado, p.creado_en) }));
   const { count } = await supabaseAdmin()
     .from("cobros")
     .select("id", { count: "exact", head: true })

@@ -22,6 +22,7 @@ export function useCobroEstado(url: string | null, maxMs = 10 * 60_000) {
             chime();
             return;
           }
+          if (j.estado === "vencido" || j.estado === "error") return;
         }
       } catch {
         /* transient network error: keep polling */
