@@ -63,3 +63,15 @@ Reglas:
 export function requiereRevision(f: Fila): boolean {
   return f.monto_centavos === null || f.confianza === "baja";
 }
+
+export const DICTADO_PROMPT = `Eres un asistente que convierte lo que un tendero mexicano DICTA en voz alta en filas de su libreta de fiado.
+El texto viene de un reconocedor de voz: puede traer errores, muletillas y signos mal puestos.
+Reglas:
+- Devuelve el resultado SOLO llamando a la herramienta ${TOOL_NAME}.
+- Una fila por deuda mencionada. No inventes nombres, montos ni conceptos.
+- Normaliza montos dichos en palabras o cifras: "cuarenta y ocho" = 4800 centavos; "135 con 50" o "ciento treinta y cinco cincuenta" = 13550; "veinte pesos" = 2000.
+- Si no se dice el monto o es ambiguo, usa monto_centavos=null y confianza "baja" con una nota.
+- Si un nombre pudo ser mal transcrito por el reconocedor, baja la confianza y explica en "nota".
+- El concepto es lo que se llevó (por ejemplo "tortillas y refresco"); déjalo fuera si no se dice.
+- Si el texto no menciona ninguna deuda, pon paginaLegible=false, motivo="otro" y filas=[].
+- Si menciona al menos una deuda, paginaLegible=true.`;

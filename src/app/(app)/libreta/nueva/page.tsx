@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CameraCapture, type Captura } from "@/components/CameraCapture";
 import { alertBox, btnPrimary, display, input, label } from "@/components/ui";
 import { mensajeErrorLectura, mensajeIlegible } from "@/lib/ilegible";
+import { useDictado } from "@/lib/useDictado";
 
 interface Fila {
   nombre: string;
@@ -28,6 +29,51 @@ export default function NuevaLibreta() {
   const [filas, setFilas] = useState<Fila[]>([]);
 
   const [camara, setCamara] = useState(false);
+  const [voz, setVoz] = useState(false);
+  const [texto, setTexto] = useState("");
+  const onTexto = useCallback((t: string) => setTexto(t), []);
+  const dictado = useDictado(onTexto);
+
+  async function onDictar() {
+    dictado.detener();
+    setError(null);
+    setPhase("reading");
+    try {
+      const r = await fetch("/api/libreta/dictar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texto }),
+      });
+      const j = await r.json();
+      if (!j.ok) {
+        throw new Error(
+          j.error === "extraction_failed"
+            ? "No pude armar la lista con lo que dictaste. Intenta de nuevo diciendo nombre y monto."
+            : mensajeErrorLectura(j),
+        );
+      }
+      if (!j.extraccion.paginaLegible || j.extraccion.filas.length === 0) {
+        throw new Error("No encontré deudas en lo que dictaste. Di el nombre y el monto, por ejemplo: «Doña Chela debe 48 pesos de tortillas».");
+      }
+      setFotoId(j.fotoId);
+      setFilas(
+        j.extraccion.filas.map(
+          (f: { nombre: string; monto_centavos: number | null; concepto?: string; confianza: Fila["confianza"]; nota?: string }) => ({
+            nombre: f.nombre,
+            pesos: f.monto_centavos ? String(f.monto_centavos / 100) : "",
+            telefono: "",
+            concepto: f.concepto ?? "",
+            confianza: f.confianza,
+            nota: f.nota,
+          }),
+        ),
+      );
+      setPhase("review");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Error");
+      setPhase("pick");
+    }
+  }
 
   async function onCaptura(c: Captura) {
     setCamara(false);
@@ -111,6 +157,56 @@ export default function NuevaLibreta() {
           <span className="mt-1 font-[family-name:var(--font-display)] text-xl uppercase tracking-wide">{phase === "reading" ? "Leyendo tu libreta…" : "Abrir cámara"}</span>
         </button>
         {camara && <CameraCapture onCapture={onCaptura} onCancel={() => setCamara(false)} />}
+        <div className="space-y-3 border border-[#26302d] bg-[#131716] p-3">
+          <button
+            type="button"
+            onClick={() => setVoz((v) => !v)}
+            aria-expanded={voz}
+            className="w-full text-left font-[family-name:var(--font-display)] text-lg uppercase tracking-wide"
+          >
+            {voz ? "−" : "+"} O dicta tus deudas
+          </button>
+          {voz && (
+            <div className="space-y-3">
+              <p className="text-sm text-[#9aa8a2]">
+                Di nombre, monto y lo que se llevó. Ejemplo: «Doña Chela debe 48 pesos de tortillas, Don Beto 135 con 50 de leche».
+              </p>
+              <textarea
+                aria-label="Texto dictado"
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                rows={5}
+                maxLength={2000}
+                placeholder={dictado.soportado ? "Toca el micrófono y habla, o escribe aquí." : "Tu navegador no tiene dictado: escribe aquí o usa el micrófono del teclado."}
+                className={`${input} w-full`}
+              />
+              <div className="flex gap-2">
+                {dictado.soportado && (
+                  <button
+                    type="button"
+                    onClick={() => (dictado.escuchando ? dictado.detener() : dictado.iniciar(texto))}
+                    disabled={phase === "reading"}
+                    className="min-h-12 flex-1 border-2 border-[#7df9ff] px-4 font-semibold text-[#7df9ff] disabled:opacity-60"
+                  >
+                    {dictado.escuchando ? "● Escuchando… toca para parar" : "🎤 Dictar"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onDictar}
+                  disabled={phase === "reading" || texto.trim().length < 3}
+                  className={`${btnPrimary} flex-1`}
+                >
+                  Armar lista
+                </button>
+              </div>
+              {dictado.error && <p role="alert" className="text-sm text-amber-200">{dictado.error}</p>}
+              <p className="text-xs text-[#8a9993]">
+                No se guarda el audio. En Chrome el dictado lo procesa el servicio de voz de Google. Siempre revisas la lista antes de guardar nada.
+              </p>
+            </div>
+          )}
+        </div>
         {error && <p role="alert" className={alertBox}>{error}</p>}
       </main>
     );
