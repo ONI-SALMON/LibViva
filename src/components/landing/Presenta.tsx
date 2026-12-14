@@ -32,7 +32,7 @@ const SLIDES: Slide[] = [
   },
   {
     titulo: "Lo que sigue.",
-    cuerpo: "Hoy funciona el recorrido completo: foto, revisión, cobro CoDi y conciliación automática. Las ideas para después: recordatorios por WhatsApp, dictado por voz, enlace de pago y soporte para varias cajas.",
+    cuerpo: "Hoy funciona el recorrido completo: foto o dictado por voz, revisión, cobro CoDi y conciliación automática. Las ideas para después: recordatorios por WhatsApp, enlace de pago y soporte para varias cajas.",
   },
 ];
 

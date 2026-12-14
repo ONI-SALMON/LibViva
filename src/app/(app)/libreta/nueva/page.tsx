@@ -188,7 +188,7 @@ export default function NuevaLibreta() {
                     disabled={phase === "reading"}
                     className="min-h-12 flex-1 border-2 border-[#7df9ff] px-4 font-semibold text-[#7df9ff] disabled:opacity-60"
                   >
-                    {dictado.escuchando ? "● Escuchando… toca para parar" : "🎤 Dictar"}
+                    {dictado.escuchando ? "● Escuchando… toca para parar" : "Dictar"}
                   </button>
                 )}
                 <button

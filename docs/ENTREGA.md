@@ -22,7 +22,7 @@ No es un caso aislado. El DENUE de mayo de 2026 registra 1,113,420 unidades econ
 
 **Impacto esperado y modelo de negocio.** Si el fiado se cobra a tiempo, el tendero recupera dinero sin visitar a nadie y el cliente paga desde su celular, sin efectivo. Son efectos esperados, no medidos. Nuestra hipótesis de negocio es una pequeña comisión solo cuando un pago se confirma; la cifra no está definida ni validada con tenderos.
 
-**Estado honesto.** Las libretas de prueba las escribió el autor; no se ha validado con tenderos reales. No están construidos: recordatorios por WhatsApp, dictado por voz, cobro por enlace de pago en la interfaz ni varias sucursales.
+**Estado honesto.** Las libretas de prueba las escribió el autor; no se ha validado con tenderos reales. El dictado por voz (navegador a texto, con la misma revisión que la foto) se añadió después del video. No están construidos: recordatorios por WhatsApp, cobro por enlace de pago en la interfaz ni varias sucursales.
 
 ## Instrucciones de prueba (≤ 1000 palabras)
 Dirección: https://libviva.vercel.app. Ninguna de estas pruebas requiere cuenta.

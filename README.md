@@ -52,7 +52,7 @@ Cámara: visor en vivo con guía de encuadre y linterna (`getUserMedia`), con re
 
 Extras: `/demo` (cobro real de $0.01 contra una tienda demo), constancia pública con consentimiento, landing con simulador sin APIs (`/`), modo presentación (`/presenta`) y lista de prueba (`/prueba`).
 
-**No construido:** cobro por enlace de pago en la interfaz y su webhook, recordatorios por WhatsApp, dictado por voz, varias sucursales.
+**No construido:** cobro por enlace de pago en la interfaz y su webhook, recordatorios por WhatsApp, varias sucursales. El dictado por voz sí existe (navegador a texto, misma revisión que la foto).
 
 ## 4. Tecnología y arquitectura
 Next.js 16 (App Router), React 19, TypeScript estricto, Tailwind 4, Zod 4, Supabase (Postgres, Auth, RLS), Anthropic API (`claude-sonnet-5-5`, visión), Vitest. Despliegue en Vercel. Decisiones en [`docs/decisiones/`](docs/decisiones/).

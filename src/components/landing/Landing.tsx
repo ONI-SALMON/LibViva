@@ -11,7 +11,7 @@ const CREDITOS: { autor: string | null; codigo: string | null; contacto: string 
 };
 
 const PASOS = [
-  ["Foto", "Fotografías la página de la libreta. Cualquier letra, cualquier tachón."],
+  ["Foto o voz", "Fotografías la página de la libreta, con cualquier letra y cualquier tachón. O, con las manos ocupadas, dictas: «Doña Chela debe 48 pesos de tortillas»."],
   ["Lectura", "Claude lee nombres y montos y te los muestra en una lista."],
   ["Revisión", "Corriges lo que haga falta. Hasta que confirmas, nada se guarda."],
   ["Cobro", "Un cobro CoDi por nombre, al celular del cliente o con QR. La deuda se tacha sola al confirmarse el pago."],
@@ -35,7 +35,6 @@ const POR_QUE = [
 
 const SIGUE = [
   ["Recordatorios por WhatsApp", "Mensaje al cliente con el enlace de pago. No está construido."],
-  ["Dictado por voz", "Decir «Chela debe cuarenta y ocho» en lugar de escribirlo. No está construido."],
   ["Enlace de pago para quien no usa CoDi", "La API de Pey lo permite; en este prototipo no está conectado."],
   ["Varias sucursales", "Una libreta compartida entre cajeros. No está construido."],
 ];
